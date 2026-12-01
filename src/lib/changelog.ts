@@ -11,6 +11,19 @@ export type ChangelogEntry = {
 /** Newest first. */
 export const changelog: ChangelogEntry[] = [
   {
+    version: '0.1.4',
+    items: [
+      {
+        title: 'Pick a look for the app',
+        text: 'In Settings, choose Style to switch between Kira, Supabase, Linear, Notion and Paper. Each one has its own colours, corners, spacing and fonts, and works in light and dark.',
+      },
+      {
+        title: 'A glassier bottom bar',
+        text: 'The bar at the bottom now looks like frosted glass, with a soft shine and a glowing edge.',
+      },
+    ],
+  },
+  {
     version: '0.1.3',
     items: [
       {
