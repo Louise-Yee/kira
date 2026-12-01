@@ -43,6 +43,8 @@
   --radius-2xl: calc(var(--radius) * 1.5);
   --radius-3xl: calc(var(--radius) * 2);
   --radius-4xl: calc(var(--radius) * 2.5);
+  /* Concentric: a rounded-2xl row with p-3 holds children at 24px - 12px. */
+  --radius-inner: calc(var(--radius-2xl) - 0.75rem);
 }
 
 /* A1: cobalt on neutral grey. `.light` forces these inside a dark page (the paper receipt). */

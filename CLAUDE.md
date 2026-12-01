@@ -30,6 +30,7 @@ Personal expense tracker PWA. Product spec: `SPEC.md`. Task list: `PLAN.md`. Do 
 - Use only the color tokens in `src/index.css`. No raw hex or Tailwind palette colors (`blue-500`) in components.
 - Text is 16px (`text-base`) or larger. Headings and big numbers use `font-heading` (Bricolage Grotesque).
 - Surfaces are flat with rounded pills (the nav is the one glass exception); touch targets are 44px or more. Phones/tablets get a floating glass pill nav at the bottom; at `lg` the user picks left, right or bottom (default left sidebar). Phone page changes slide horizontally by tab order.
+- Nested rounded corners are concentric: inner radius = outer radius − the gap between them. Inside a `rounded-2xl p-3` row, a square-ish child uses `rounded-inner` (12px), not `rounded-2xl`. Circles (icon tiles, avatars) stay `rounded-full`, never `rounded-2xl` on a square, which only looks like a circle by accident. Pills inside a pill with an even gap are already concentric.
 - Motion uses springs only, through the presets in `src/lib/motion.ts` (`pop`, `soft`, `press`); no linear or ease curves. `MotionConfig reducedMotion="user"` wraps the app, so canvas or JS animation must check `useReducedMotion()` itself.
 - The sign-in screen is always dark.
 
