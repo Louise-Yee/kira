@@ -2,7 +2,7 @@ import { CurrencySheet } from '@/components/currency-select'
 import { useDisplayCurrency } from '@/lib/display-currency'
 import { currencySymbol } from '@/lib/money'
 import { useCallback, useState } from 'react'
-import { Banknote, ChevronRight, DatabaseBackup, Lock, Palette, PanelLeft, QrCode, Smartphone, Sparkles, Tags, UserSearch, type LucideIcon } from 'lucide-react'
+import { Banknote, Brush, ChevronRight, DatabaseBackup, Lock, Palette, PanelLeft, QrCode, Smartphone, Sparkles, Tags, UserSearch, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Capacitor } from '@capacitor/core'
 import {
@@ -21,7 +21,7 @@ import { toastUndo } from '@/lib/toast'
 import { lockSupported, type AppLock } from '@/lib/app-lock'
 import { logOut, type AppUser } from '@/lib/firebase'
 import { navPositions, type NavPos } from '@/lib/nav'
-import { readTheme, setTheme, type Theme } from '@/lib/theme'
+import { readStyle, readTheme, setStyle, setTheme, styles, type Style, type Theme } from '@/lib/theme'
 import { APP_VERSION, IS_DEV_BUILD, type Update } from '@/lib/update'
 import { releasedEntries } from '@/lib/changelog'
 import { Avatar } from '@/components/avatar'
@@ -30,6 +30,7 @@ import { ListRow } from '@/components/list-row'
 import { PaymentQrSheet } from '@/components/payment-qr-sheet'
 import { PillButton } from '@/components/pill-button'
 import { Section } from '@/components/section'
+import { Select } from '@/components/select'
 import { Segmented } from '@/components/segmented'
 import { Toggle } from '@/components/toggle'
 import { WhatsNewSheet } from '@/components/whats-new-sheet'
@@ -73,6 +74,7 @@ function Tile({ icon: Icon }: { icon: LucideIcon }) {
 
 export function SettingsScreen({ user, navPos, onNavPos, update, onUpdate, lock }: Props) {
   const [theme, setThemeState] = useState<Theme>(readTheme)
+  const [style, setStyleState] = useState<Style>(readStyle)
   const categories = useCategories(user.uid) ?? []
   const [managing, setManaging] = useState(false)
   const [qrOpen, setQrOpen] = useState(false)
@@ -107,6 +109,19 @@ export function SettingsScreen({ user, navPos, onNavPos, update, onUpdate, lock 
             onChange={(t) => {
               setThemeState(t)
               setTheme(t)
+            }}
+          />
+        </div>
+        <div className="flex items-center gap-3 p-3">
+          <Tile icon={Brush} />
+          <span className="min-w-0 flex-1 text-base font-semibold">Style</span>
+          <Select
+            aria-label="Style"
+            options={styles}
+            value={style}
+            onChange={(s) => {
+              setStyleState(s)
+              setStyle(s)
             }}
           />
         </div>

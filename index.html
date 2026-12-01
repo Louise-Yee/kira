@@ -24,6 +24,10 @@
         document.documentElement.classList.toggle('dark', t === 'dark' || (t !== 'light' && mq.matches))
       }
       apply()
+      try {
+        const s = localStorage.getItem('kira.style')
+        if (s && s !== 'kira') document.documentElement.dataset.style = s
+      } catch {}
       mq.addEventListener('change', apply)
     </script>
   </head>
