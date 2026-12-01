@@ -11,6 +11,15 @@ export type ChangelogEntry = {
 /** Newest first. */
 export const changelog: ChangelogEntry[] = [
   {
+    version: '0.1.5',
+    items: [
+      {
+        title: 'A cleaner bottom bar in dark mode',
+        text: 'The bar at the bottom no longer shows a bright band in dark mode. It now has a softer edge and a calmer highlight on the tab you are on.',
+      },
+    ],
+  },
+  {
     version: '0.1.4',
     items: [
       {
