@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/newsreader";
+@import "@fontsource-variable/jetbrains-mono";
 @import "@fontsource-variable/bricolage-grotesque/standard.css"; /* wght + wdth + opsz axes */
 
 @custom-variant dark (&:is(.dark *));
@@ -123,6 +125,321 @@
   --cat-8: oklch(0.74 0.15 345);
   --glass: #1e1e1e8c;
   --glass-edge: #ffffff1f;
+}
+
+/* Style: Supabase. Neutral surfaces, hairline borders, tighter radius and spacing, Inter headings; the accent stays Kira's cobalt.
+   Set on <html data-style>. Dark needs the extra `.dark` for specificity over the light block; `.light` (receipt) still wins inside. */
+[data-style='supabase'] {
+  --radius: 0.375rem;
+  /* About 12% tighter than the 0.25rem default; the 44px+ targets are restored below. */
+  --spacing: 0.22rem;
+  --background: #fcfcfc;
+  --foreground: #171717;
+  --card: #ffffff;
+  --card-foreground: #171717;
+  --popover: #ffffff;
+  --popover-foreground: #171717;
+  --secondary: #f1f1f1;
+  --secondary-foreground: #171717;
+  --muted: #f1f1f1;
+  --muted-foreground: #6f6f6f;
+  --accent: #e6ecff;
+  --accent-foreground: #1d3fc4;
+  --border: #e4e4e4;
+  --input: #e4e4e4;
+  --glass: #fcfcfc99;
+  --glass-edge: #e4e4e4b3;
+}
+[data-style='supabase'].dark {
+  --background: #171717;
+  --foreground: #ededed;
+  --card: #1f1f1f;
+  --card-foreground: #ededed;
+  --popover: #1f1f1f;
+  --popover-foreground: #ededed;
+  --secondary: #262626;
+  --secondary-foreground: #ededed;
+  --muted: #262626;
+  --muted-foreground: #8b8b8b;
+  --accent: #1f2a4d;
+  --accent-foreground: #a9bbff;
+  --border: #2e2e2e;
+  --input: #2e2e2e;
+  --glass: #1f1f1f99;
+  --glass-edge: #ffffff14;
+}
+/* `font-heading` is inlined by Tailwind, so the style swaps the family here instead of through the variable. */
+[data-style='supabase'] .font-heading {
+  font-family: var(--font-sans);
+  letter-spacing: -0.02em;
+}
+/* Smaller type: `text-base` (the app default) drops to 14px. Deliberately under the 16px rule, for this style only. */
+[data-style='supabase'] {
+  --text-xs: 0.6875rem;
+  --text-sm: 0.75rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.375rem;
+  --text-lg: 1rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.375rem;
+  --text-3xl: 1.625rem;
+}
+/* Shared by every non-Kira style (Kira sets no data-style). Pills and every button become rounded rectangles; circles that aren't buttons (avatars, icon tiles) stay round. */
+[data-style] :is(.rounded-full:not([class^='size-'], [class*=' size-']), button.rounded-full) {
+  border-radius: var(--radius-md);
+}
+/* Switch thumb: concentric with the track (track radius minus its 4px padding, floored at 2px). */
+[data-style] [role='switch'] .size-5.rounded-full {
+  border-radius: max(2px, calc(var(--radius-md) - 4px));
+}
+/* Buttons: a deep tinted fill with a lighter hairline of the same accent, not a flat bright block. */
+[data-style].dark button[data-variant='default']:not(:disabled) {
+  background-color: color-mix(in oklab, var(--hero) 85%, var(--background));
+  border-color: color-mix(in srgb, var(--primary) 70%, transparent);
+  color: var(--hero-foreground);
+}
+[data-style]:not(.dark) button[data-variant='default']:not(:disabled) {
+  border-color: color-mix(in srgb, var(--primary) 80%, #000);
+}
+[data-style].dark button[data-variant='default']:not(:disabled):hover {
+  background-color: var(--hero);
+}
+[data-style] button[data-variant='secondary']:not(:disabled) {
+  background-color: var(--card);
+  border-color: var(--input);
+}
+/* Supabase surfaces are flat with a hairline instead of floating on a tint. */
+[data-style] .bg-card {
+  border: 1px solid var(--border);
+}
+/* The smaller --spacing would take 44px targets (size-11 / h-11, h-12) under 44px. */
+[data-style] :is(.size-11, .h-11) {
+  height: 2.75rem;
+}
+[data-style] :is(.size-11, .w-11) {
+  width: 2.75rem;
+}
+[data-style] :is(.size-12, .h-12) {
+  height: 3rem;
+}
+[data-style] :is(.size-12, .w-12) {
+  width: 3rem;
+}
+[data-style] :is(.size-14, .h-14) {
+  height: 3.5rem;
+}
+[data-style] :is(.size-14:not(.lg\:w-fit), .w-14) {
+  width: 3.5rem;
+}
+
+
+/* Style: Linear. Dense and quiet: cool near-black, 5px radius, 13px type. */
+[data-style='linear'] {
+  --radius: 0.25rem;
+  --spacing: 0.19rem;
+  --background: #fbfbfc;
+  --foreground: #1b1c20;
+  --card: #ffffff;
+  --card-foreground: #1b1c20;
+  --popover: #ffffff;
+  --popover-foreground: #1b1c20;
+  --secondary: #f1f2f4;
+  --secondary-foreground: #1b1c20;
+  --muted: #f1f2f4;
+  --muted-foreground: #6b6f7b;
+  --border: #e6e7ea;
+  --input: #e6e7ea;
+  --glass: #fbfbfc99;
+  --glass-edge: #e6e7eab3;
+  --text-xs: 0.6875rem;
+  --text-sm: 0.75rem;
+  --text-base: 0.8125rem;
+  --text-base--line-height: 1.25rem;
+  --text-lg: 0.9375rem;
+  --text-xl: 1.0625rem;
+  --text-2xl: 1.25rem;
+  --text-3xl: 1.5rem;
+}
+[data-style='linear'].dark {
+  --background: #08090a;
+  --foreground: #f2f3f5;
+  --card: #101113;
+  --card-foreground: #f2f3f5;
+  --popover: #141518;
+  --popover-foreground: #f2f3f5;
+  --secondary: #191a1d;
+  --secondary-foreground: #f2f3f5;
+  --muted: #191a1d;
+  --muted-foreground: #8a8f98;
+  --border: #23252a;
+  --input: #2a2c32;
+  --glass: #101113a6;
+  --glass-edge: #ffffff12;
+}
+[data-style='linear'] .font-heading {
+  font-family: var(--font-sans);
+  letter-spacing: -0.025em;
+}
+
+/* Style: Notion. Calm and paper-like: warm neutrals, 4px radius, serif headings, 15px type. */
+[data-style='notion'] {
+  --radius: 0.5rem;
+  --spacing: 0.265rem;
+  --background: #ffffff;
+  --foreground: #37352f;
+  --card: #fbfbfa;
+  --card-foreground: #37352f;
+  --popover: #ffffff;
+  --popover-foreground: #37352f;
+  --secondary: #f1f1ef;
+  --secondary-foreground: #37352f;
+  --muted: #f1f1ef;
+  --muted-foreground: #787774;
+  --border: #e9e9e7;
+  --input: #e0e0dd;
+  --glass: #ffffff99;
+  --glass-edge: #e9e9e7b3;
+  --text-base: 1rem;
+  --text-base--line-height: 1.625rem;
+}
+[data-style='notion'].dark {
+  --background: #191919;
+  --foreground: #ebebea;
+  --card: #202020;
+  --card-foreground: #ebebea;
+  --popover: #252525;
+  --popover-foreground: #ebebea;
+  --secondary: #2b2b2b;
+  --secondary-foreground: #ebebea;
+  --muted: #2b2b2b;
+  --muted-foreground: #9b9a97;
+  --border: #343434;
+  --input: #3a3a3a;
+  --glass: #202020a6;
+  --glass-edge: #ffffff12;
+}
+[data-style='notion'] .font-heading {
+  font-family: 'Newsreader Variable', Georgia, serif;
+  letter-spacing: -0.01em;
+}
+
+/* Style: Paper. A ledger: cream paper, ink text, mono type, dashed hairlines, near-square corners. */
+[data-style='paper'] {
+  --radius: 0.125rem;
+  --spacing: 0.23rem;
+  --background: #f6f1e7;
+  --foreground: #1f1b16;
+  --card: #fbf8f1;
+  --card-foreground: #1f1b16;
+  --popover: #fbf8f1;
+  --popover-foreground: #1f1b16;
+  --secondary: #ece5d6;
+  --secondary-foreground: #1f1b16;
+  --muted: #ece5d6;
+  --muted-foreground: #7a7060;
+  --border: #d8cfbb;
+  --input: #cfc5ad;
+  --glass: #f6f1e799;
+  --glass-edge: #d8cfbbb3;
+  --text-xs: 0.6875rem;
+  --text-sm: 0.75rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.375rem;
+  --text-lg: 1rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.375rem;
+  --text-3xl: 1.625rem;
+}
+[data-style='paper'].dark {
+  --background: #1b1b1a;
+  --foreground: #e8e6e1;
+  --card: #232322;
+  --card-foreground: #e8e6e1;
+  --popover: #282827;
+  --popover-foreground: #e8e6e1;
+  --secondary: #2c2c2a;
+  --secondary-foreground: #e8e6e1;
+  --muted: #2c2c2a;
+  --muted-foreground: #98958d;
+  --border: #393936;
+  --input: #44443f;
+  --glass: #232322a6;
+  --glass-edge: #ffffff12;
+}
+[data-style='paper'] body,
+[data-style='paper'] .font-heading {
+  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+[data-style='paper'] .font-heading {
+  letter-spacing: -0.03em;
+}
+[data-style='paper'] .bg-card {
+  border-style: dashed;
+}
+
+/* Floating tab bar glass (the sidebar at lg stays flat). */
+:root {
+  --glass-alpha: 58; /* % of --glass's own alpha */
+  --glass-blur: 9px;
+  --glass-sat: 1.15;
+  --glass-shine: 0.45; /* white reflection across the top half */
+  --glass-edge-a: 0.86; /* bright 1px top edge */
+  --glass-bright: 1.1; /* backdrop brightness: lifts whatever is behind, so it follows the content */
+}
+:is(.glass-nav, .glass-nav-side) {
+  border-color: transparent; /* the ::before ring below replaces it */
+  background-color: color-mix(in srgb, var(--glass) calc(var(--glass-alpha) * 1%), transparent);
+  background-image: linear-gradient(to bottom, rgb(255 255 255 / var(--glass-shine)), transparent 55%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / var(--glass-edge-a)),
+    0 10px 30px -8px color-mix(in srgb, var(--primary) 30%, transparent),
+    0 4px 12px -4px rgb(0 0 0 / 0.18);
+}
+/* Refraction (Chromium only: other browsers drop this declaration and keep the blur above). The filter is the inline <svg> in tab-bar.tsx. */
+@supports (-webkit-app-region: none) {
+  :is(.glass-nav, .glass-nav-side) {
+    backdrop-filter: url(#glass-refract) blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
+  }
+}
+/* Rim light: a 1px gradient ring, bright at the top-left and bottom-right corners, faint along the sides. */
+:is(.glass-nav, .glass-nav-side)::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.05) 30%, rgb(255 255 255 / 0.05) 70%, rgb(255 255 255 / 0.6));
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+/* The active tab is a small glass pill of its own. */
+:is(.glass-tab, .glass-tab-side) {
+  background-color: color-mix(in srgb, var(--foreground) 8%, transparent);
+  background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.05));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    inset 0 -1px 0 rgb(0 0 0 / 0.06),
+    0 2px 6px -2px rgb(0 0 0 / 0.2);
+}
+/* The sidebar variant is flat again at lg. */
+@media (min-width: 1024px) {
+  .glass-nav-side {
+    background: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .glass-nav-side::before {
+    display: none;
+  }
+  .glass-tab-side {
+    background-image: none;
+    background-color: color-mix(in srgb, var(--foreground) 10%, transparent);
+    box-shadow: none;
+  }
 }
 
 /* Capacitor injects --safe-area-inset-* on Android WebViews where env() reports 0; take whichever is larger. */

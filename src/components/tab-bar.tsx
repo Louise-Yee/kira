@@ -43,10 +43,17 @@ export function TabBar<Id extends string>({ tabs, active: current, onChange, sid
     <>
       {/* Blurs content under the system navigation bar, so it doesn't show through it. Phones and tablets only. */}
       <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-10 h-(--inset-bottom) bg-background/60 backdrop-blur-xl lg:hidden" />
+      {/* Bends what's behind the nav a little (see "Refraction" in index.css). */}
+      <svg aria-hidden width="0" height="0" className="absolute">
+        <filter id="glass-refract" colorInterpolationFilters="sRGB" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.012 0.04" numOctaves="1" seed="3" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
       <nav
       className={cn(
         // Floating glass pill, centered above the safe area.
-        'fixed inset-x-0 bottom-[max(1rem,var(--inset-bottom))] z-10 mx-auto flex w-fit max-w-[calc(100%-2rem)] items-center gap-0.5 rounded-full border border-glass-edge bg-glass p-1 shadow-lg backdrop-blur-xl backdrop-saturate-150',
+        (side ? 'glass-nav-side' : 'glass-nav') + ' fixed inset-x-0 bottom-[max(1rem,var(--inset-bottom))] z-10 mx-auto flex w-fit max-w-[calc(100%-2rem)] items-center gap-0.5 rounded-full border border-glass-edge bg-glass p-1 shadow-lg backdrop-blur-xl backdrop-saturate-150',
         // Sidebar at lg when the user picks left/right.
         side &&
           'lg:sticky lg:inset-x-auto lg:top-6 lg:bottom-auto lg:mx-0 lg:h-fit lg:w-56 lg:max-w-none lg:flex-col lg:items-stretch lg:gap-1 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none lg:backdrop-saturate-100',
@@ -74,7 +81,7 @@ export function TabBar<Id extends string>({ tabs, active: current, onChange, sid
               <motion.span
                 style={vertical ? { y: offset } : { x: offset }}
                 // Behind every tab's icon, whichever tab it is passing over.
-                className={cn('absolute inset-0 -z-10 rounded-full bg-foreground/10', side && 'lg:rounded-2xl')}
+                className={cn(side ? 'glass-tab-side' : 'glass-tab', 'absolute inset-0 -z-10 rounded-full', side && 'lg:rounded-2xl')}
               >
                 <span className={cn('absolute bottom-1.5 left-1/2 h-0.5 w-5 -translate-x-1/2 rounded-full bg-foreground', side && 'lg:hidden')} />
               </motion.span>
