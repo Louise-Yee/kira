@@ -425,6 +425,20 @@
     inset 0 -1px 0 rgb(0 0 0 / 0.06),
     0 2px 6px -2px rgb(0 0 0 / 0.2);
 }
+/* Dark mode: white highlights are far subtler, or they read as a washed-out band. */
+.dark {
+  --glass-shine: 0;
+  --glass-edge-a: 0;
+  --glass-bright: 1;
+}
+.dark :is(.glass-nav, .glass-nav-side)::before {
+  background: rgb(255 255 255 / 0.07);
+}
+.dark :is(.glass-tab, .glass-tab-side) {
+  background-color: color-mix(in srgb, var(--foreground) 10%, transparent);
+  background-image: none;
+  box-shadow: none;
+}
 /* The sidebar variant is flat again at lg. */
 @media (min-width: 1024px) {
   .glass-nav-side {
@@ -435,7 +449,8 @@
   .glass-nav-side::before {
     display: none;
   }
-  .glass-tab-side {
+  .glass-tab-side,
+  .dark .glass-tab-side {
     background-image: none;
     background-color: color-mix(in srgb, var(--foreground) 10%, transparent);
     box-shadow: none;
