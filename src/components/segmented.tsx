@@ -16,7 +16,7 @@ type Props<V extends string> = {
 export function Segmented<V extends string>({ options, value, onChange, className }: Props<V>) {
   const id = useId()
   return (
-    <div className={cn('flex rounded-full bg-secondary p-1', className)}>
+    <div className={cn('flex rounded-full bg-secondary p-2', className)}>
       {options.map((o) => {
         const active = o.value === value
         return (

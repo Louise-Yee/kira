@@ -17,7 +17,7 @@ export function CategoryIcon({ name, color, tile, className }: Props) {
   if (!tile) return <Icon className={cn('size-5 shrink-0', className)} style={{ color: c }} aria-hidden />
   return (
     <span
-      className={cn('flex size-11 shrink-0 items-center justify-center rounded-2xl', className)}
+      className={cn('flex size-11 shrink-0 items-center justify-center rounded-full', className)}
       style={{ color: c, backgroundColor: `color-mix(in oklch, ${c} 16%, transparent)` }}
     >
       <Icon className="size-5" aria-hidden />

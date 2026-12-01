@@ -122,7 +122,7 @@ export function SplitScreen({ user, today }: { user: AppUser; today: string }) {
             >
               <ListRow
                 icon={
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-secondary">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary">
                     <Users className="size-5" aria-hidden />
                   </span>
                 }

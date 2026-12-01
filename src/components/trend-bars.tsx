@@ -42,7 +42,7 @@ export function TrendBars({ months, selected, onSelect, currency }: Props) {
               onClick={() => onSelect(m.ym)}
               aria-pressed={active}
               aria-label={`${monthLabel(m.ym)}: in ${formatMoney(m.income, currency)}, out ${formatMoney(m.expense, currency)}`}
-              className={cn('flex min-h-11 flex-1 flex-col items-center gap-1 rounded-xl p-1', active && 'bg-secondary')}
+              className={cn('flex min-h-11 flex-1 flex-col items-center gap-1 rounded-sm p-1', active && 'bg-secondary')}
             >
               <span className="flex h-36 w-full items-end justify-center gap-1 py-3">
                 <motion.span

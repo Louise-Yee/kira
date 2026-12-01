@@ -65,7 +65,7 @@ const chevron = <ChevronRight className="size-5 text-muted-foreground" />
 
 function Tile({ icon: Icon }: { icon: LucideIcon }) {
   return (
-    <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-secondary">
+    <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary">
       <Icon className="size-5" aria-hidden />
     </span>
   )
