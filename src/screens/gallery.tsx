@@ -29,6 +29,10 @@ import type { Category, Group, GroupLog, Split, Transaction, TransactionDraft, W
 import { categoryIconNames } from '@/lib/category-icons'
 import { CategoriesManager } from '@/screens/categories/manager'
 import { MonthView } from '@/screens/month-view'
+import { MonthSwitcher } from '@/components/month-switcher'
+import { SpendCalendar } from '@/components/spend-calendar'
+import { WeekendVsWeekday } from '@/components/weekend-vs-weekday'
+import { daysInMonth, isWeekend, monthCalendar, weekendSplit } from '@/lib/insights'
 import { shownIn } from '@/lib/display'
 import { HOME } from '@/lib/money'
 
@@ -109,7 +113,45 @@ const fakeIsUsed = (id: string) =>
 // Temporary, dev only: open /?gallery to try the shared components. Removed once real screens use them (P1.5).
 export function Gallery() {
   const which = new URLSearchParams(location.search).get('gallery')
-  return which === 'month' ? <MonthDemo /> : which === 'receipt' ? <ReceiptDemo /> : which === 'receiptpage' ? <ReceiptPageDemo /> : which?.startsWith('update') ? <UpdateDemo forced={which === 'update-forced'} /> : <ComponentGallery />
+  return which === 'month' ? <MonthDemo /> : which === 'insights' ? <InsightsDemo /> : which === 'receipt' ? <ReceiptDemo /> : which === 'receiptpage' ? <ReceiptPageDemo /> : which?.startsWith('update') ? <UpdateDemo forced={which === 'update-forced'} /> : <ComponentGallery />
+}
+
+// /?gallery=insights: the Insights cards with 6 months of made-up spending (today = 2026-11-17, a Tuesday).
+// Each month has its own character (weekday-heavy, weekend-heavy, even), some days with nothing logged, some with
+// several expenses and the odd big one, so every tint step and the month-by-month bars show.
+// How many times a weekday's spending a weekend day gets, for each of the six months (Jun to Nov).
+const WEEKEND_FACTOR = [1, 0.7, 1.8, 2.6, 1.2, 2.2]
+const insightsTx: WithId<Transaction>[] = demoMonths.flatMap((ym, m) =>
+  Array.from({ length: daysInMonth(ym) }, (_, i) => i + 1).flatMap((day) => {
+    const date = `${ym}-${String(day).padStart(2, '0')}`
+    if (date > '2026-11-17') return []
+    // A fixed pseudo-random pattern, so the screenshot is the same every time.
+    const roll = (day * 7919 + m * 104729) % 100
+    if (roll < 14) return [] // a day with nothing spent
+    const weekend = isWeekend(date)
+    const factor = weekend ? (WEEKEND_FACTOR[m] ?? 1) : 1
+    const base = 800 + ((day * 37 + m * 53) % 17) * 650 // RM 8 to RM 112
+    const list = [t(`${ym}-${day}-a`, 'expense', Math.round(base * factor), 'food', date, '', day)]
+    if (roll > 70) list.push(t(`${ym}-${day}-b`, 'expense', Math.round((base / 2) * factor), 'transport', date, '', day + 1))
+    if (roll > 94) list.push(t(`${ym}-${day}-c`, 'expense', 18000 + (roll - 94) * 9000, 'shopping', date, 'Treat', day + 2))
+    return list
+  }),
+)
+
+function InsightsDemo() {
+  const [ym, setYm] = useState('2026-11')
+  const view = shownIn(HOME, {})
+  return (
+    <main className="mx-auto max-w-md p-5 pb-32 lg:max-w-4xl">
+      <div className="flex flex-col gap-5">
+        <MonthSwitcher ym={ym} today="2026-11-17" onChange={setYm} />
+        <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3">
+          <SpendCalendar calendar={monthCalendar(ym, insightsTx, view.amountOf)} currency={view.currency} today="2026-11-17" />
+          <WeekendVsWeekday split={weekendSplit(insightsTx, demoMonths, '2026-11-17', view.amountOf)} currency={view.currency} today="2026-11-17" />
+        </div>
+      </div>
+    </main>
+  )
 }
 
 // /?gallery=receipt: the receipt sheet with a fake split and a random-squares "QR".

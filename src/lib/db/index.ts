@@ -9,7 +9,8 @@ export {
   swapCategoryOrder,
   useCategories,
 } from './categories'
-export { deleteTransaction, saveTransaction, useMonth, useMonths } from './transactions'
+export { deleteTransaction, saveTransaction, useMonth, useMonths, useMonthWithin, useTrendWindow } from './transactions'
+export type { TrendWindow } from './transactions'
 export {
   countRecurringTransactions,
   deleteRecurring,

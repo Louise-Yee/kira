@@ -2,7 +2,7 @@ import { expect, type User } from './fixtures.ts'
 
 /** Steps a person takes in the app, in the words a person would use. */
 
-export async function tab(u: User, name: 'Home' | 'Recurring' | 'Split' | 'People' | 'Settings') {
+export async function tab(u: User, name: 'Home' | 'Insights' | 'Recurring' | 'Split' | 'People' | 'Settings') {
   await u.page.getByRole('button', { name, exact: true }).click()
   // The page being left stays (inert) for its exit animation; role queries still see it, so wait until it's gone.
   await expect(u.page.locator('main [inert]')).toHaveCount(0)

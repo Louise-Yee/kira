@@ -8,14 +8,26 @@ test('flick sideways to move between tabs', async ({ signIn }, testInfo) => {
   const heading = (name: string) => page.getByRole('heading', { name, level: 1 })
   await expect(heading('Hi, Alice')).toBeVisible()
 
+  // The page being left stays (inert) while it slides out, as in tab(); wait for it before the next flick.
+  const settled = () => expect(page.locator('main [inert]')).toHaveCount(0)
+  await flick(alice, 'left')
+  await expect(heading('Insights')).toBeVisible()
+  await settled()
   await flick(alice, 'left')
   await expect(heading('Recurring')).toBeVisible()
+  await settled()
   await flick(alice, 'left')
   await expect(heading('Split')).toBeVisible()
+  await settled()
   await flick(alice, 'right')
   await expect(heading('Recurring')).toBeVisible()
+  await settled()
+  await flick(alice, 'right')
+  await expect(heading('Insights')).toBeVisible()
+  await settled()
   await flick(alice, 'right')
   await expect(heading('Hi, Alice')).toBeVisible()
+  await settled()
   // Home is the first tab: nothing further right.
   await flick(alice, 'right')
   await expect(heading('Hi, Alice')).toBeVisible()
@@ -42,13 +54,17 @@ test('#135 a slow drag follows the finger: past 30% it switches, short of it it 
 
   // Short of the line: the next tab peeks in while held, then it goes back to Home.
   await drag(alice, 0.7, 0.55, async () => {
-    await expect(page.getByText('Recurring', { exact: true }).locator('xpath=ancestor::*[@inert]')).toHaveCount(1)
+    await expect(page.getByText('Insights', { exact: true }).locator('xpath=ancestor::*[@inert]')).toHaveCount(1)
   })
   await expect(heading('Hi, Alice')).toBeVisible()
   await expect(page.locator('[inert]')).toHaveCount(0)
 
   // Past it, slowly: switches.
   await drag(alice, 0.8, 0.3)
-  await expect(heading('Recurring')).toBeVisible()
+  await expect(heading('Insights')).toBeVisible()
+  // Insights has no Add button of its own, and Home's went with its page.
+  await expect(page.getByRole('button', { name: 'Add', exact: true })).toHaveCount(0)
+  await flick(alice, 'right')
+  await expect(heading('Hi, Alice')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Add', exact: true })).toHaveCount(1)
 })

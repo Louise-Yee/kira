@@ -1,21 +1,22 @@
 import { motion } from 'motion/react'
-import { ChevronLeft, ChevronRight, Receipt } from 'lucide-react'
+import { Receipt } from 'lucide-react'
 import { CategoryBars } from '@/components/category-bars'
 import { CategoryIcon } from '@/components/category-icon'
 import { EmptyState } from '@/components/empty-state'
 import { ListRow } from '@/components/list-row'
 import { Money } from '@/components/money'
+import { MonthSwitcher } from '@/components/month-switcher'
 import { PageHeader } from '@/components/page-header'
 import { TrendBars } from '@/components/trend-bars'
 import { byCategory, type MonthTotals } from '@/lib/chart-data'
 import { Ascii } from '@/components/ascii'
 import { categoryOrOther } from '@/lib/category-lookup'
 import { coinField, type Field } from '@/lib/coin'
-import { addMonths, dayLabel, monthLabel, monthName } from '@/lib/date'
+import { dayLabel, monthName } from '@/lib/date'
 import { formatMoney, HOME } from '@/lib/money'
 import type { shownIn } from '@/lib/display'
 import type { Category, Transaction, WithId } from '@/lib/db'
-import { pop, press } from '@/lib/motion'
+import { pop } from '@/lib/motion'
 import { groupByDay, signed, totals } from '@/lib/month-summary'
 
 // Coin peeking in from the right edge of the balance card; x scaled for the ~2.5:1 card.
@@ -40,7 +41,6 @@ type Props = {
 }
 
 export function MonthView({ name, ym, today, onMonthChange, transactions, categories, trend, view, onAdd, onEdit }: Props) {
-  const currentYm = today.slice(0, 7)
   const { currency, amountOf } = view
   const { income, expense } = totals(transactions ?? [], amountOf)
   const days = groupByDay(transactions ?? [], amountOf)
@@ -53,28 +53,7 @@ export function MonthView({ name, ym, today, onMonthChange, transactions, catego
   return (
     <div className="flex flex-col gap-5">
       <PageHeader title={`Hi, ${name}`}>
-      <div className="flex items-center justify-between">
-        <motion.button
-          type="button"
-          whileTap={press}
-          onClick={() => onMonthChange(addMonths(ym, -1))}
-          aria-label="Previous month"
-          className="flex size-11 items-center justify-center rounded-full bg-secondary"
-        >
-          <ChevronLeft className="size-5" />
-        </motion.button>
-        <p className="font-heading text-xl font-bold">{monthLabel(ym)}</p>
-        <motion.button
-          type="button"
-          whileTap={press}
-          onClick={() => onMonthChange(addMonths(ym, 1))}
-          disabled={ym >= currentYm}
-          aria-label="Next month"
-          className="flex size-11 items-center justify-center rounded-full bg-secondary disabled:opacity-40"
-        >
-          <ChevronRight className="size-5" />
-        </motion.button>
-      </div>
+        <MonthSwitcher ym={ym} today={today} onChange={onMonthChange} />
       </PageHeader>
 
       <motion.section
