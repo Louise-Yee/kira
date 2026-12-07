@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { toastUndo } from '@/lib/toast'
-import { deleteTransaction, saveTransaction, useCategories, useMonth, useMonths, type Transaction, type WithId } from '@/lib/db'
+import { deleteTransaction, saveTransaction, useCategories, useMonthWithin, type Transaction, type TrendWindow, type WithId } from '@/lib/db'
 import { monthlyTotals } from '@/lib/chart-data'
-import { inTrendWindow, trendMonths } from '@/lib/date'
 import { shownIn } from '@/lib/display'
 import { useDisplayCurrency } from '@/lib/display-currency'
 import { useRateSeries } from '@/lib/fx'
@@ -13,19 +12,15 @@ import { Fab } from '@/components/fab'
 import { TransactionSheet } from '@/components/transaction-sheet'
 import { MonthView } from '@/screens/month-view'
 
-/** `today` and `ym` live in the shell so the sync indicator watches the same months as this screen. */
-export function Home({ user, today, ym, onYm, addRequest }: { user: AppUser; today: string; ym: string; onYm: (ym: string) => void; addRequest: number }) {
+/** `today` and `ym` live in the shell; `trend` is the shell's 6-month listener (see `useTrendWindow` in `@/lib/db`). */
+export function Home({ user, today, ym, onYm, addRequest, trend }: { user: AppUser; today: string; ym: string; onYm: (ym: string) => void; addRequest: number; trend: TrendWindow }) {
   const categories = useCategories(user.uid) ?? []
   const currentYm = today.slice(0, 7)
-  // One listener covers the trend window; a month older than that falls back to its own listener.
-  const yms = trendMonths(currentYm)
-  const windowTx = useMonths(user.uid, yms[0], currentYm)
-  const inWindow = inTrendWindow(ym, currentYm)
-  const olderTx = useMonth(user.uid, ym, !inWindow)
-  const transactions = inWindow ? windowTx?.filter((t) => t.date.startsWith(ym)) : olderTx
+  // A month older than the window falls back to its own listener.
+  const transactions = useMonthWithin(user.uid, ym, currentYm, trend.transactions)
   // Totals in the display currency, each transaction at the rate on its own date.
   const display = useDisplayCurrency()
-  const view = shownIn(display, useRateSeries(display, ym < yms[0] ? ym : yms[0], currentYm))
+  const view = shownIn(display, useRateSeries(display, ym < trend.months[0] ? ym : trend.months[0], currentYm))
   // `open` and `tx` are separate so the sheet keeps its title while it slides out.
   const [sheet, setSheet] = useState<{ open: boolean; tx?: WithId<Transaction> }>({ open: false })
 
@@ -35,7 +30,7 @@ export function Home({ user, today, ym, onYm, addRequest }: { user: AppUser; tod
     setSeenRequest(addRequest)
     setSheet({ open: true })
   }
-  const thisMonthTx = windowTx?.filter((t) => t.date.startsWith(currentYm))
+  const thisMonthTx = trend.transactions?.filter((t) => t.date.startsWith(currentYm))
   usePushWidget(currentYm, thisMonthTx && totals(thisMonthTx), thisMonthTx && totals(thisMonthTx, view.amountOf), view.currency)
 
   return (
@@ -47,7 +42,7 @@ export function Home({ user, today, ym, onYm, addRequest }: { user: AppUser; tod
         onMonthChange={onYm}
         transactions={transactions}
         categories={categories}
-        trend={windowTx && monthlyTotals(windowTx, yms, view.amountOf)}
+        trend={trend.transactions && monthlyTotals(trend.transactions, trend.months, view.amountOf)}
         view={view}
         onAdd={() => setSheet({ open: true })}
         onEdit={(tx) => setSheet({ open: true, tx })}

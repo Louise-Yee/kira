@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { doc, orderBy, query, where } from 'firebase/firestore'
-import { monthRange, monthsRange } from '@/lib/date'
+import { inTrendWindow, monthRange, monthsRange, trendMonths } from '@/lib/date'
 import { col, newId, save, softDelete } from './core'
 import type { Transaction, TransactionDraft, WithId } from './types'
 import { useDocs } from './use-docs'
@@ -25,6 +25,33 @@ export function useMonth(uid: string, ym: string, enabled = true) {
 export function useMonths(uid: string, fromYm: string, toYm: string) {
   const q = useMemo(() => monthsQuery(uid, fromYm, toYm), [uid, fromYm, toYm])
   return useDocs(q)
+}
+
+/**
+ * Transactions of one month, newest first: taken from `windowTx` (the trend-window listener, which stays up for the
+ * whole app) when it covers `ym`, else from a listener for that month alone. Undefined while loading.
+ */
+export function useMonthWithin(uid: string, ym: string, currentYm: string, windowTx: WithId<Transaction>[] | undefined) {
+  const inWindow = inTrendWindow(ym, currentYm)
+  const older = useMonth(uid, ym, !inWindow)
+  return inWindow ? windowTx?.filter((t) => t.date.startsWith(ym)) : older
+}
+
+/**
+ * The 6 months ending at `currentYm` and every transaction in them, through one listener.
+ * Mount this once, as high as the app goes: Firestore releases a query's target and resume token when its last
+ * listener detaches, so a listener mounted per screen re-reads every document in the window on each switch.
+ */
+export type TrendWindow = {
+  /** The months covered, oldest first; the last one is the current month. */
+  months: string[]
+  /** Every transaction in those months, newest first; undefined while the first snapshot is loading. */
+  transactions: WithId<Transaction>[] | undefined
+}
+
+export function useTrendWindow(uid: string, currentYm: string): TrendWindow {
+  const months = useMemo(() => trendMonths(currentYm), [currentYm])
+  return { months, transactions: useMonths(uid, months[0], currentYm) }
 }
 
 /** Create (no `existing`) or update a transaction. Keeps createdAt and the recurring/split links when editing. */

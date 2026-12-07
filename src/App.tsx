@@ -1,13 +1,14 @@
 import { DisplayCurrency } from '@/lib/display-currency'
 import { HOME } from '@/lib/money'
 import { CurrencySetup } from '@/screens/currency-setup'
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Navigate, useLocation, useMatch, useNavigate } from 'react-router'
 import { AnimatePresence, MotionConfig, motion, useIsPresent, type Variants } from 'motion/react'
 import { House, ReceiptText, Repeat, Settings, Users } from 'lucide-react'
+import { ChartColumn } from 'lucide-react'
 import { useUser, type AppUser } from '@/lib/firebase'
 import { useAppLock, type AppLock } from '@/lib/app-lock'
-import { setDisplayCurrency, useCategories, useClientInfo, useDefaultGroupLogs, useDirectoryPublisher, useFriendships, useGroupAutoLog, useGroupInvites, useGroupLogs, useGroups, usePendingForMe, useSettings } from '@/lib/db'
+import { setDisplayCurrency, useCategories, useClientInfo, useDefaultGroupLogs, useDirectoryPublisher, useFriendships, useGroupAutoLog, useGroupInvites, useGroupLogs, useGroups, usePendingForMe, useSettings, useTrendWindow } from '@/lib/db'
 import { splitFriendships } from '@/lib/friends'
 import { todayISO } from '@/lib/date'
 import { coinBurst } from '@/lib/haptics'
@@ -29,8 +30,8 @@ import { WhatsNewSheet } from '@/components/whats-new-sheet'
 import { useWhatsNew } from '@/lib/whats-new'
 import { Toaster } from '@/components/toaster'
 import { LockScreen } from '@/screens/lock'
-import { Gallery } from '@/screens/gallery'
 import { Home } from '@/screens/home'
+import { InsightsScreen } from '@/screens/insights'
 import { navPositions, type NavPos } from '@/lib/nav'
 import { RecurringScreen } from '@/screens/recurring'
 import { SettingsScreen } from '@/screens/settings'
@@ -45,7 +46,9 @@ const devUser: AppUser | null =
     ? { displayName: 'Dev User', photoURL: null, email: 'dev@localhost', uid: 'dev' }
     : null
 
-// Dev only: /?gallery shows the shared components without signing in.
+// Dev only: /?gallery shows the shared components without signing in. The import sits inside the DEV check, so a
+// production build drops the gallery and its fake data altogether instead of shipping them unreachable.
+const Gallery = import.meta.env.DEV ? lazy(() => import('@/screens/gallery').then((m) => ({ default: m.Gallery }))) : null
 const devGallery = import.meta.env.DEV && new URLSearchParams(location.search).has('gallery')
 
 export default function App() {
@@ -59,7 +62,7 @@ export default function App() {
   useReceiptLink()
   const shareId = useMatch('/r/:id')?.params.id
   if (shareId) return <MotionConfig reducedMotion="user"><ReceiptPage id={shareId} /></MotionConfig>
-  if (devGallery) return <MotionConfig reducedMotion="user"><Gallery /></MotionConfig>
+  if (devGallery && Gallery) return <MotionConfig reducedMotion="user"><Suspense fallback={null}><Gallery /></Suspense></MotionConfig>
   return (
     <MotionConfig reducedMotion="user">
       {user === undefined || lock.enabled === undefined ? null : user ? (
@@ -71,6 +74,7 @@ export default function App() {
 
 const baseTabs = [
   { id: 'home', label: 'Home', icon: House },
+  { id: 'insights', label: 'Insights', icon: ChartColumn },
   { id: 'recurring', label: 'Recurring', icon: Repeat },
   { id: 'split', label: 'Split', icon: ReceiptText },
   { id: 'people', label: 'People', icon: Users },
@@ -80,9 +84,9 @@ const baseTabs = [
 type Tab = (typeof baseTabs)[number]['id']
 
 /** The screens that have no floating Add button: going to or from one of them is when the button slides. */
-const hasNoFab = (t: Tab) => t === 'settings' || t === 'people'
+const hasNoFab = (t: Tab) => t === 'settings' || t === 'people' || t === 'insights'
 
-const paths: Record<Tab, string> = { home: '/', recurring: '/recurring', split: '/split', people: '/people', settings: '/settings' }
+const paths: Record<Tab, string> = { home: '/', insights: '/insights', recurring: '/recurring', split: '/split', people: '/people', settings: '/settings' }
 
 const NAV_KEY = 'kira.navPos'
 
@@ -150,6 +154,9 @@ function Shell({ user, lock }: { user: AppUser; lock: AppLock }) {
   // ponytail: read once per mount, so "Today" and the trend window go stale if the app stays open past midnight.
   const [today] = useState(todayISO)
   const [ym, setYm] = useState(today.slice(0, 7))
+  // One listener for the 6 months Home and Insights read. Mounted here, so switching tabs never detaches it
+  // (Firestore drops a query's resume token with its last listener, and re-attaching re-reads the whole window).
+  const trend = useTrendWindow(user.uid, today.slice(0, 7))
   // The floating Add button reads this to stay clear of a right-hand sidebar.
   useEffect(() => {
     document.documentElement.dataset.nav = navPos
@@ -195,7 +202,8 @@ function Shell({ user, lock }: { user: AppUser; lock: AppLock }) {
   )
   const peekTab = swipe.peek ? tabs[index + swipe.peek]?.id : undefined
   const screen = (id: Tab) => {
-    if (id === 'home') return <Home user={user} today={today} ym={ym} onYm={setYm} addRequest={addRequest} />
+    if (id === 'home') return <Home user={user} today={today} ym={ym} onYm={setYm} addRequest={addRequest} trend={trend} />
+    if (id === 'insights') return <InsightsScreen uid={user.uid} today={today} ym={ym} onYm={setYm} trend={trend} />
     if (id === 'settings') return <SettingsScreen user={user} navPos={navPos} onNavPos={changeNavPos} update={update.update} onUpdate={update.show} lock={lock} />
     if (id === 'recurring') return <RecurringScreen user={user} />
     if (id === 'split') return <SplitScreen user={user} today={today} />
