@@ -1,6 +1,15 @@
 // Self-check for the insights maths: node scripts/check-insights.ts
 import assert from 'node:assert/strict'
-import { compactAmount, daysInMonth, isWeekend, monthCalendar, tintStep, weekendSplit } from '../src/lib/insights.ts'
+import { compactAmount, daysInMonth, isWeekend, monthCalendar, tintStep, weekendSplit, weekendVerdict } from '../src/lib/insights.ts'
+
+const side = (perDay: number) => ({ total: perDay, days: 1, perDay })
+// weekendVerdict: who costs more a day, and by how many times
+assert.deepEqual(weekendVerdict({ weekend: side(12767), weekday: side(7801) }), { winner: 'weekend', ratio: 1.6 })
+assert.deepEqual(weekendVerdict({ weekend: side(1000), weekday: side(1300) }), { winner: 'weekday', ratio: 1.3 })
+assert.deepEqual(weekendVerdict({ weekend: side(1050), weekday: side(1000) }), { winner: 'even', ratio: 1 }) // within 10%
+assert.deepEqual(weekendVerdict({ weekend: side(0), weekday: side(1000) }), { winner: 'weekday', ratio: null })
+assert.deepEqual(weekendVerdict({ weekend: side(0), weekday: side(0) }), { winner: 'even', ratio: 1 })
+assert.deepEqual(weekendVerdict({ weekend: side(25000), weekday: side(1000) }), { winner: 'weekend', ratio: 25 }) // whole from 10×
 
 const tx = (kind: 'expense' | 'income', amount: number, date: string) => ({ kind, amount, date })
 

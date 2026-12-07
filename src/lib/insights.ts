@@ -85,6 +85,23 @@ export type WeekendSplit = {
   weekendPercent: number
 }
 
+export type Verdict = {
+  winner: 'weekend' | 'weekday' | 'even'
+  /** How many times more a day the winner costs, to one decimal (whole from 10×). Null when the other side spent nothing. */
+  ratio: number | null
+}
+
+/** Which of weekend and weekday costs more a day, and by how much. Within 10% of each other counts as even. */
+export function weekendVerdict({ weekend, weekday }: Pick<WeekendSplit, 'weekend' | 'weekday'>): Verdict {
+  const hi = Math.max(weekend.perDay, weekday.perDay)
+  const lo = Math.min(weekend.perDay, weekday.perDay)
+  if (hi === 0 || hi <= lo * 1.1) return { winner: 'even', ratio: 1 }
+  const winner = weekend.perDay > weekday.perDay ? 'weekend' : 'weekday'
+  if (lo === 0) return { winner, ratio: null }
+  const r = hi / lo
+  return { winner, ratio: r >= 10 ? Math.round(r) : Math.round(r * 10) / 10 }
+}
+
 const bucket = (total: number, days: number): Bucket => ({ total, days, perDay: days ? Math.round(total / days) : 0 })
 
 /**

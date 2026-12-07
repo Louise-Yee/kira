@@ -57,15 +57,11 @@ test('insights: spent per day and weekend vs weekday', async ({ signIn }) => {
   // The tiles average over the whole window (July to December: 46 weekend days, 114 weekdays, only the days up to today
   // in December): RM 50 / 46 and RM 20 / 114. The December row has the month on its own: 2 weekend days, 5 weekdays.
   const card = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Weekend vs weekday', exact: true }) })
-  await expect(card.getByText('Sat + Sun', { exact: true }).first()).toBeVisible()
-  await expect(card.getByText('46 days')).toBeVisible()
-  await expect(card.getByText('114 days')).toBeVisible()
+  await expect(card.getByText('Weekends cost you 6.1× a weekday')).toBeVisible() // RM 1.09 against RM 0.18 a day
   await expect(card.getByText('RM 1.09')).toBeVisible()
   await expect(card.getByText('RM 0.18')).toBeVisible()
   await expect(card.getByRole('listitem', { name: 'December: weekend RM 25.00 a day, weekday RM 4.00 a day' })).toBeVisible() // 50 / 2, 20 / 5
-  await expect(card.getByRole('img', { name: 'Of all spending, 71% was at the weekend' })).toBeVisible() // RM 50 of RM 70
-  await expect(card.getByText('29%')).toBeVisible()
-  await expect(card.getByText('December counts up to today.')).toBeVisible()
+  await expect(card.getByText('Averages per day, last 6 months.')).toBeVisible()
 
   // The month switcher is shared with Home: both screens show the month that was picked.
   const previous = page.getByRole('button', { name: 'Previous month' })
