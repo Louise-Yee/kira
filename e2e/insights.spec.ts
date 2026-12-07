@@ -95,6 +95,41 @@ test('insights: the calendar is Monday first and lists every day', async ({ sign
   await expect(header).toHaveText(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'])
 })
 
+test('insights: recurring payments can be left out', async ({ signIn }) => {
+  const alice = await signIn('Alice')
+  const { page } = alice
+  await openOn(alice, '2026-12-07')
+  await addExpense(alice, '2000', 'Monday lunch')
+
+  // With nothing recurring there is nothing to leave out, so the switch isn't offered.
+  await tab(alice, 'Insights')
+  await expect(page.getByRole('switch', { name: 'Leave out recurring' })).toHaveCount(0)
+
+  // A monthly rule starting today posts its first payment straight away.
+  await tab(alice, 'Recurring')
+  await page.getByRole('button', { name: 'Add recurring' }).click()
+  const form = sheet(alice, 'New recurring')
+  await typeAmount(alice, '3000')
+  await pickCategory(alice, 'Food')
+  await form.getByLabel('Note').fill('Gym')
+  await form.getByRole('button', { name: 'Save' }).click()
+  await expect(form).toBeHidden()
+
+  await tab(alice, 'Insights')
+  await expect(page.getByRole('button', { name: /^Today: RM 50\.00 spent$/ })).toBeVisible() // RM 20 lunch + RM 30 gym
+  const leaveOut = page.getByRole('switch', { name: 'Leave out recurring' })
+  await expect(leaveOut).toHaveAttribute('aria-checked', 'false')
+
+  await leaveOut.click()
+  await expect(leaveOut).toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByRole('button', { name: /^Today: RM 20\.00 spent$/ })).toBeVisible()
+  // The comparison drops it too: RM 20 over the 114 weekdays up to today is RM 0.18 a day, not RM 0.44.
+  await expect(page.getByText('RM 0.18')).toBeVisible()
+
+  await leaveOut.click()
+  await expect(page.getByRole('button', { name: /^Today: RM 50\.00 spent$/ })).toBeVisible()
+})
+
 test('insights: the Add button belongs to Home only', async ({ signIn }) => {
   const alice = await signIn('Alice')
   const { page } = alice
