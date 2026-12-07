@@ -1,6 +1,6 @@
 // Self-check for the insights maths: node scripts/check-insights.ts
 import assert from 'node:assert/strict'
-import { compactAmount, daysInMonth, isWeekend, monthCalendar, tintStep, weekendSplit, weekendVerdict } from '../src/lib/insights.ts'
+import { compactAmount, daysInMonth, isWeekend, monthCalendar, tintStep, tintScale, weekendSplit, weekendVerdict } from '../src/lib/insights.ts'
 
 const side = (perDay: number) => ({ total: perDay, days: 1, perDay })
 // weekendVerdict: who costs more a day, and by how many times
@@ -85,6 +85,16 @@ assert.deepEqual(weekendSplit([], ['2026-12'], '2026-12-07'), {
 // the average rounds to the sen
 assert.equal(weekendSplit([tx('expense', 100, '2026-12-07')], ['2026-12'], '2026-12-07').weekday.perDay, 20) // 100 / 5
 assert.equal(weekendSplit([tx('expense', 100, '2026-12-05')], ['2026-12'], '2026-12-07').weekend.perDay, 50) // 100 / 2
+
+// tintScale: the 90th percentile of the spending days, the busiest day when there are few
+const day = (amount: number) => ({ amount })
+assert.equal(tintScale([]), 0)
+assert.equal(tintScale([day(0), day(0)]), 0)
+assert.equal(tintScale([day(500), day(0), day(9000)]), 9000) // under 10 days: the busiest
+const twenty = [...Array.from({ length: 19 }, (_, i) => day((i + 1) * 100)), day(1_000_000)]
+assert.equal(tintScale(twenty), 1800) // 18th of 20 by size; the RM 10,000 outlier doesn't set the scale
+assert.equal(tintScale(twenty.slice().reverse()), 1800) // order doesn't matter
+assert.equal(tintStep(1_000_000, tintScale(twenty), 100), 4) // the outlier still gets the top step
 
 // tintStep: geometric steps from one whole unit to the busiest day
 assert.equal(tintStep(0, 150000, 100), 0)

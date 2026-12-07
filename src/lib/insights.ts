@@ -149,6 +149,17 @@ export function tintStep(amount: number, max: number, unit: number): number {
 }
 
 /**
+ * The amount that gets the deepest tint: the 90th percentile of the days with spending (nearest rank), so one
+ * outlier doesn't push every other day onto the two lightest steps. With fewer than 10 such days it's the busiest
+ * day, as a percentile of so few days is just noise. Days above it share the top step.
+ */
+export function tintScale(days: { amount: number }[]): number {
+  const spent = days.map((d) => d.amount).filter((a) => a > 0).sort((a, b) => a - b)
+  if (spent.length < 10) return spent[spent.length - 1] ?? 0
+  return spent[Math.ceil(spent.length * 0.9) - 1]
+}
+
+/**
  * A calendar cell's amount, short enough for a ~40px cell: "12", "1.2k", "15k". `digits` is the currency's decimal
  * places. The exact amount is shown when the day is tapped.
  */
