@@ -8,11 +8,15 @@ const KEY = 'kira.appLock'
 /** Android app only: the web build has no plugin, so the lock is hidden there. */
 export const lockSupported = Capacitor.isNativePlatform()
 
+/** Android allows at most 5 scan attempts per prompt; after that it asks for the phone's screen lock. */
+const MAX_SCAN_ATTEMPTS = 5
+
 /** Fingerprint, face, or the phone's own PIN/pattern in the same system prompt. True on success. */
 async function verify(title: string): Promise<boolean> {
   try {
     await NativeBiometric.verifyIdentity({
       title,
+      maxAttempts: MAX_SCAN_ATTEMPTS,
       allowedBiometryTypes: [BiometryType.FINGERPRINT, BiometryType.FACE_AUTHENTICATION, BiometryType.DEVICE_CREDENTIAL],
     })
     return true
