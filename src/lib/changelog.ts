@@ -11,6 +11,19 @@ export type ChangelogEntry = {
 /** Newest first. */
 export const changelog: ChangelogEntry[] = [
   {
+    version: '0.2.0',
+    items: [
+      {
+        title: 'See what you spend each day',
+        text: 'There is a new Insights tab next to Home. It shows the month as a calendar, with each day coloured by how much you spent. Tap a day to see the exact amount.',
+      },
+      {
+        title: 'Do weekends cost you more?',
+        text: 'Insights also tells you whether weekends or weekdays cost you more, and by how many times, for each of the last six months. You can leave out repeating payments like rent to see your everyday spending.',
+      },
+    ],
+  },
+  {
     version: '0.1.5',
     items: [
       {
