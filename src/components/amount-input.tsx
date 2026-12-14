@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { animate, useReducedMotion } from 'motion/react'
 import { AmountSheet } from '@/components/amount-sheet'
 import { CurrencySelect } from '@/components/currency-select'
-import { currencySymbol, digitsToSen, formatSen, minorDigits, pressKey, HOME, type Key } from '@/lib/money'
+import { currencySymbol, digitsToSen, formatSen, minorDigits, HOME } from '@/lib/money'
 import { pop } from '@/lib/motion'
 import { useBlink } from '@/lib/use-blink'
 import { useTouch } from '@/lib/use-media-query'
@@ -45,11 +45,6 @@ export function AmountInput({ value, onChange, currency = HOME, onCurrency, auto
   const focus = autoFocus && !touch
   const [focused, setFocused] = useState(false)
   const caret = useRef<HTMLSpanElement>(null)
-  // Quick taps can land before a re-render, so each press builds on the last one, not on a stale `value`.
-  const latest = useRef(value)
-  useEffect(() => {
-    latest.current = value
-  }, [value])
   const reduce = useReducedMotion()
   const prev = useRef(value)
   // Custom caret: solid right after a press, then blinks.
@@ -57,7 +52,6 @@ export function AmountInput({ value, onChange, currency = HOME, onCurrency, auto
   useEffect(() => (focused ? restart() : stop()), [focused, value, restart, stop])
   const font = cn('font-extrabold tracking-tight tabular-nums', size === 'sm' ? 'text-2xl' : 'text-6xl')
   const text = formatSen(value, minorDigits(currency))
-  const press = (k: Key) => onChange((latest.current = pressKey(latest.current, k)))
 
   // Typing in the middle makes no sense in this model: keep the caret at the end.
   useLayoutEffect(() => {
@@ -132,7 +126,7 @@ export function AmountInput({ value, onChange, currency = HOME, onCurrency, auto
           </span>
         )}
       </div>
-      {usePad && <AmountSheet open={picking} onClose={() => setPicking(false)} text={text} symbol={currencySymbol(currency)} empty={value === 0} onKey={press} />}
+      {usePad && <AmountSheet open={picking} onClose={() => setPicking(false)} value={value} onChange={onChange} currency={currency} />}
     </>
   )
 }
