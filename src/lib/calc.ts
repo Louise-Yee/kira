@@ -98,6 +98,29 @@ export function calcProblem(c: Calc): string | null {
   return c.mode === 'expr' && evaluate(c.parts, c.ops) === null ? "Can't divide by 0." : null
 }
 
+/** A physical keyboard key (`KeyboardEvent.key`) as a calculator key, or null when it isn't one. `x` and `*` both mean ×. */
+export function calcKeyFor(key: string): CalcKey | null {
+  if (/^\d$/.test(key)) return key as Digit
+  switch (key) {
+    case '+':
+    case '-':
+    case '*':
+    case '/':
+    case '.':
+    case '=':
+      return key
+    case 'x':
+    case 'X':
+      return '*'
+    case 'Enter':
+      return '='
+    case 'Backspace':
+      return 'back'
+    default:
+      return null
+  }
+}
+
 /** The decimal point only works while doing arithmetic, in a currency that has decimals. */
 export const canDot = (c: Calc, digits: number): boolean => c.mode === 'expr' && digits > 0
 

@@ -1,6 +1,6 @@
 // Self-check for the amount keypad's arithmetic: node scripts/check-calc.ts
 import assert from 'node:assert/strict'
-import { calcProblem, canDot, expressionText, pressCalc, startCalc, totalOf, type Calc, type CalcKey } from '../src/lib/calc.ts'
+import { calcKeyFor, calcProblem, canDot, expressionText, pressCalc, startCalc, totalOf, type Calc, type CalcKey } from '../src/lib/calc.ts'
 
 /** Presses the keys in order ("+" "-" "*" "/" "=" "." "back" and digits), starting from `sen`. */
 const run = (sen: number, keys: string, digits = 2): Calc =>
@@ -84,5 +84,21 @@ assert.equal(total(1000, '/ 3', 0), 333)
 // Three decimals (KWD).
 assert.equal(total(1500, '+ 0 . 5 0 5', 3), 2005)
 assert.equal(total(1000, '/ 3', 3), 333)
+
+// Physical keys
+assert.equal(calcKeyFor('7'), '7')
+assert.equal(calcKeyFor('+'), '+')
+assert.equal(calcKeyFor('-'), '-')
+assert.equal(calcKeyFor('*'), '*')
+assert.equal(calcKeyFor('x'), '*')
+assert.equal(calcKeyFor('X'), '*')
+assert.equal(calcKeyFor('/'), '/')
+assert.equal(calcKeyFor('.'), '.')
+assert.equal(calcKeyFor('='), '=')
+assert.equal(calcKeyFor('Enter'), '=')
+assert.equal(calcKeyFor('Backspace'), 'back')
+assert.equal(calcKeyFor('a'), null)
+assert.equal(calcKeyFor('Tab'), null)
+assert.equal(calcKeyFor('10'), null)
 
 console.log('calc ok')
