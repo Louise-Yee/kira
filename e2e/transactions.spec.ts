@@ -17,7 +17,6 @@ test('leaving the form page asks first only when something was changed', async (
 
   // Nothing entered: Back closes it straight away.
   await add.click()
-  if (await page.evaluate(() => matchMedia('(pointer: coarse)').matches)) await sheet(alice, 'Amount').getByRole('button', { name: 'Done' }).click()
   await form.getByRole('button', { name: 'Back' }).click()
   await expect(form).toBeHidden()
 
@@ -41,7 +40,8 @@ test('the keypad does arithmetic: 2.80 + 8.5 is 11.30', async ({ signIn }, testI
   const alice = await signIn('Alice')
   const { page } = alice
   await page.getByRole('button', { name: 'Add', exact: true }).click()
-  const amount = sheet(alice, 'Amount') // a new transaction opens its keypad by itself
+  await page.getByRole('button', { name: /^Amount / }).click() // tapping the amount opens the keypad
+  const amount = sheet(alice, 'Amount')
   const key = (name: string) => amount.getByRole('group', { name: 'Keypad' }).getByRole('button', { name, exact: true })
 
   // Digits fill from the right until the first operator: 2 8 0 is 2.80, and there is no decimal point yet.

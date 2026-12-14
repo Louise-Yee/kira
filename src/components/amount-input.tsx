@@ -17,8 +17,6 @@ type Props = {
   /** Makes the prefix a currency picker. */
   onCurrency?: (currency: string) => void
   autoFocus?: boolean
-  /** With `pad`, on touch screens open the keypad sheet as soon as this mounts (the amount is the first thing a new form needs). */
-  autoOpen?: boolean
   /** On touch screens, tapping the amount opens a keypad sheet instead of the OS keyboard. Works anywhere, in a form page or a sheet. */
   pad?: boolean
   /** `sm` for rows in a list (split items), `lg` (default) for the one big amount on a form. */
@@ -31,17 +29,11 @@ type Props = {
  * A real numeric input so the phone's number pad opens; typing, backspace and paste
  * all go through digitsToSen.
  */
-export function AmountInput({ value, onChange, currency = HOME, onCurrency, autoFocus, autoOpen, pad, size = 'lg', className }: Props) {
+export function AmountInput({ value, onChange, currency = HOME, onCurrency, autoFocus, pad, size = 'lg', className }: Props) {
   const ref = useRef<HTMLInputElement>(null)
   const touch = useTouch()
   const usePad = !!pad && touch
   const [picking, setPicking] = useState(false)
-  // Next tick, so a form page has pushed its own history entry first.
-  useEffect(() => {
-    if (!autoOpen || !usePad) return
-    const t = setTimeout(() => setPicking(true), 0)
-    return () => clearTimeout(t)
-  }, [autoOpen, usePad])
   const focus = autoFocus && !touch
   const [focused, setFocused] = useState(false)
   const caret = useRef<HTMLSpanElement>(null)

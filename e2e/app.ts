@@ -15,8 +15,7 @@ const isTouch = (u: User) => u.page.evaluate(() => matchMedia('(pointer: coarse)
 
 /**
  * Types an amount the way a person does on the TNG-style pad: "3000" is RM 30.00. With a mouse it is typed into the
- * field. On a touch screen the main amount of a form is tapped on the keypad sheet instead (a new form opens it by
- * itself), then Done; small amounts (split rows) stay plain fields.
+ * field. On a touch screen the main amount of a form is tapped on the keypad sheet instead, then Done; small amounts (split rows) stay plain fields.
  */
 export const typeAmount = async (u: User, digits: string, nth = 0) => {
   const { page } = u
@@ -26,12 +25,9 @@ export const typeAmount = async (u: User, digits: string, nth = 0) => {
   if (!(await isTouch(u)) || ((await trigger.count()) === 0 && (await field.count()) > 0 && !(await keypad.isVisible()))) {
     return field.fill(digits)
   }
-  // A new form opens the keypad by itself, a moment after the page is there; an edit waits to be tapped, and the
-  // keypad adds to what is there, so clear it first.
-  if (!(await keypad.waitFor({ timeout: 1500 }).then(() => true, () => false))) {
-    await trigger.click()
-    for (let i = 0; i < 12; i++) await keypad.getByRole('button', { name: 'Delete' }).click()
-  }
+  // The keypad opens when the amount is tapped, and adds to what is there, so clear it first.
+  await trigger.click()
+  for (let i = 0; i < 12; i++) await keypad.getByRole('button', { name: 'Delete' }).click()
   for (const d of digits) await keypad.getByRole('button', { name: d, exact: true }).click()
   await page.getByRole('dialog', { name: 'Amount' }).getByRole('button', { name: 'Done' }).click()
   await expect(keypad).toBeHidden()

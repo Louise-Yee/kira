@@ -31,7 +31,6 @@ export function EntryFields({ value, onChange, categories, keepCategoryId, autoF
         currency={value.currency}
         onCurrency={(currency) => onChange({ ...value, currency, rate: null })}
         autoFocus={autoFocus}
-        autoOpen={autoFocus}
         pad
       />
       {value.currency !== HOME && (
