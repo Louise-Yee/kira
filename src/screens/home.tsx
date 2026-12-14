@@ -9,7 +9,7 @@ import type { AppUser } from '@/lib/firebase'
 import { totals } from '@/lib/month-summary'
 import { usePushWidget } from '@/lib/widget'
 import { Fab } from '@/components/fab'
-import { TransactionSheet } from '@/components/transaction-sheet'
+import { TransactionPage } from '@/components/transaction-page'
 import { MonthView } from '@/screens/month-view'
 
 /** `today` and `ym` live in the shell; `trend` is the shell's 6-month listener (see `useTrendWindow` in `@/lib/db`). */
@@ -48,7 +48,7 @@ export function Home({ user, today, ym, onYm, addRequest, trend }: { user: AppUs
         onEdit={(tx) => setSheet({ open: true, tx })}
       />
       <Fab label="Add" onClick={() => setSheet({ open: true })} />
-      <TransactionSheet
+      <TransactionPage
         open={sheet.open}
         onClose={() => setSheet((s) => ({ ...s, open: false }))}
         categories={categories}

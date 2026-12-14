@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts'
-import { pickCategory, sheet, tab, typeAmount } from './app.ts'
+import { expectAmount, pickCategory, sheet, tab, typeAmount } from './app.ts'
 
 test('sign in, sign out', async ({ signIn }) => {
   const alice = await signIn('Alice')
@@ -7,6 +7,33 @@ test('sign in, sign out', async ({ signIn }) => {
   await tab(alice, 'Settings')
   await alice.page.getByRole('button', { name: 'Sign out' }).click()
   await expect(alice.page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
+})
+
+test('leaving the form page asks first only when something was changed', async ({ signIn }) => {
+  const alice = await signIn('Alice')
+  const { page } = alice
+  const add = page.getByRole('button', { name: 'Add', exact: true })
+  const form = sheet(alice, 'New transaction')
+
+  // Nothing entered: Back closes it straight away.
+  await add.click()
+  if (await page.evaluate(() => matchMedia('(pointer: coarse)').matches)) await sheet(alice, 'Amount').getByRole('button', { name: 'Done' }).click()
+  await form.getByRole('button', { name: 'Back' }).click()
+  await expect(form).toBeHidden()
+
+  // Something entered: it asks. Keep stays on the page, Discard leaves.
+  await add.click()
+  await typeAmount(alice, '500')
+  await form.getByRole('button', { name: 'Back' }).click()
+  const ask = sheet(alice, 'Discard changes?')
+  await expect(ask).toBeVisible()
+  await ask.getByRole('button', { name: 'Keep' }).click()
+  await expect(ask).toBeHidden()
+  await expectAmount(alice, '5.00')
+  await form.getByRole('button', { name: 'Back' }).click()
+  await sheet(alice, 'Discard changes?').getByRole('button', { name: 'Discard' }).click()
+  await expect(form).toBeHidden()
+  await expect(page.getByRole('button', { name: /Nasi lemak/ })).toHaveCount(0)
 })
 
 test('add, edit and delete a transaction', async ({ signIn }) => {
@@ -18,7 +45,7 @@ test('add, edit and delete a transaction', async ({ signIn }) => {
   await page.getByRole('button', { name: 'Add', exact: true }).click()
   const add = sheet(alice, 'New transaction')
   await typeAmount(alice, '1250')
-  await expect(page.getByLabel('Amount')).toHaveValue('12.50')
+  await expectAmount(alice, '12.50')
   await pickCategory(alice, 'Food')
   await add.getByLabel('Note').fill('Nasi lemak')
   await add.getByRole('button', { name: 'Save' }).click()

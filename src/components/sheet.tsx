@@ -1,7 +1,8 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useDragControls } from 'motion/react'
 import { Dialog } from 'radix-ui'
+import { FooterSlot, revealField } from '@/lib/dialog'
 import { sheet } from '@/lib/haptics'
 import { glide, pop, soft } from '@/lib/motion'
 import { useBackClose } from '@/lib/use-back-close'
@@ -13,13 +14,11 @@ type Props = {
   onClose: () => void
   title: string
   children: ReactNode
-  /** `fit` (default) shrinks to the content, up to 60% of the screen height on phones. `full` fills most of it, for long or changing forms so the sheet doesn't jump. */
-  size?: 'fit' | 'full'
+  /** `fit` (default) shrinks to the content, up to 60% of the screen height on phones. `tall` also shrinks to the content, up to 85% (the keypad). `full` fills most of it, for long or changing forms so the sheet doesn't jump. */
+  size?: 'fit' | 'tall' | 'full'
   /** A control at the right of the title row (e.g. a share button), reachable without scrolling. */
   action?: ReactNode
 }
-
-const FooterSlot = createContext<HTMLElement | null>(null)
 
 /**
  * Pins its children (the sheet's actions) under the scrolling content, so they never need a scroll.
@@ -95,7 +94,7 @@ export function Sheet({ open, onClose, title, children, size = 'fit', action }: 
                     onClose()
                   }
                 }}
-                className={cn('fixed inset-x-0 bottom-0 z-30 flex max-h-[60dvh] flex-col rounded-t-3xl bg-card pb-[max(1rem,var(--inset-bottom))] outline-none lg:inset-auto lg:top-1/2 lg:left-1/2 lg:w-md lg:-translate-x-1/2 lg:-translate-y-1/2 lg:max-h-[90dvh] lg:rounded-3xl lg:pb-6', size === 'full' && 'h-[92dvh] max-h-[92dvh] lg:h-auto lg:w-xl')}
+                className={cn('fixed inset-x-0 bottom-0 z-30 flex max-h-[60dvh] flex-col rounded-t-3xl bg-card pb-[max(1rem,var(--inset-bottom))] outline-none lg:inset-auto lg:top-1/2 lg:left-1/2 lg:w-md lg:-translate-x-1/2 lg:-translate-y-1/2 lg:max-h-[90dvh] lg:rounded-3xl lg:pb-6', size === 'tall' && 'max-h-[85dvh]', size === 'full' && 'h-[92dvh] max-h-[92dvh] lg:h-auto lg:w-xl')}
               >
                 <div
                   onPointerDown={(e) => controls.start(e)}
@@ -109,12 +108,7 @@ export function Sheet({ open, onClose, title, children, size = 'fit', action }: 
                 </div>
                 <div
                   className="min-h-0 grow overflow-y-auto overscroll-contain px-5 pt-1"
-                  // Keep a focused field clear of the on-screen keyboard once the viewport has resized.
-                  onFocusCapture={(e) => {
-                    const el = e.target
-                    if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return
-                    setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300)
-                  }}
+                  onFocusCapture={revealField}
                 >
                   <FooterSlot value={footer}>{children}</FooterSlot>
                 </div>

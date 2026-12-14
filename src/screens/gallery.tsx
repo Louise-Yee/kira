@@ -15,7 +15,7 @@ import { PillButton } from '@/components/pill-button'
 import { Segmented } from '@/components/segmented'
 import { SheetActions } from '@/components/sheet-actions'
 import { Sheet } from '@/components/sheet'
-import { TransactionSheet } from '@/components/transaction-sheet'
+import { TransactionPage } from '@/components/transaction-page'
 import { ReceiptSheet } from '@/components/receipt-sheet'
 import { UpdateSheet } from '@/components/update-sheet'
 import { coinBurst } from '@/lib/haptics'
@@ -335,7 +335,7 @@ function ComponentGallery() {
       </PillButton>
       <p data-testid="saved">saved: {saved ? JSON.stringify(saved) : 'none'}</p>
       <p data-testid="deletes">deletes: {deletes}</p>
-      <TransactionSheet
+      <TransactionPage
         open={tx !== null}
         onClose={() => setTx(null)}
         categories={fakeCategories}
