@@ -36,6 +36,43 @@ test('leaving the form page asks first only when something was changed', async (
   await expect(page.getByRole('button', { name: /Nasi lemak/ })).toHaveCount(0)
 })
 
+test('the keypad does arithmetic: 2.80 + 8.5 is 11.30', async ({ signIn }, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone', 'the keypad sheet is for touch screens')
+  const alice = await signIn('Alice')
+  const { page } = alice
+  await page.getByRole('button', { name: 'Add', exact: true }).click()
+  const amount = sheet(alice, 'Amount') // a new transaction opens its keypad by itself
+  const key = (name: string) => amount.getByRole('group', { name: 'Keypad' }).getByRole('button', { name, exact: true })
+
+  // Digits fill from the right until the first operator: 2 8 0 is 2.80, and there is no decimal point yet.
+  for (const k of ['2', '8', '0']) await key(k).click()
+  await expect(amount.getByText('2.80', { exact: true })).toBeVisible()
+  await expect(key('Decimal point')).toBeDisabled()
+
+  // After an operator it is free-form: 8 is 8, and the point works.
+  await key('Plus').click()
+  await expect(key('Decimal point')).toBeEnabled()
+  for (const k of ['8', 'Decimal point', '5']) await key(k).click()
+  await expect(amount.getByText('2.80 + 8.5', { exact: true })).toBeVisible()
+  await expect(amount.getByText('11.30', { exact: true })).toBeVisible()
+
+  // = works it out; Done keeps it.
+  await key('Equals').click()
+  await expect(amount.getByText('2.80 + 8.5', { exact: true })).toBeHidden()
+  await amount.getByRole('button', { name: 'Done' }).click()
+  await expectAmount(alice, '11.30')
+
+  // Taking more away than there is leaves 0.
+  await page.getByRole('button', { name: /^Amount / }).click()
+  await key('Minus').click()
+  for (const k of ['5', '0']) await key(k).click()
+  await expect(amount.getByText('0.00', { exact: true })).toBeVisible()
+  // Dividing by zero says so.
+  await key('Divide').click()
+  await key('0').click()
+  await expect(amount.getByText("Can't divide by 0.")).toBeVisible()
+})
+
 test('add, edit and delete a transaction', async ({ signIn }) => {
   const alice = await signIn('Alice')
   const { page } = alice
