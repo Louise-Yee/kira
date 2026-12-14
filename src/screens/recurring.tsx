@@ -7,7 +7,7 @@ import { Fab } from '@/components/fab'
 import { ListRow } from '@/components/list-row'
 import { Money } from '@/components/money'
 import { PageHeader } from '@/components/page-header'
-import { RecurringSheet } from '@/components/recurring-sheet'
+import { RecurringPage } from '@/components/recurring-page'
 import { categoryOrOther } from '@/lib/category-lookup'
 import { shortDate, todayISO } from '@/lib/date'
 import { shownIn } from '@/lib/display'
@@ -88,7 +88,7 @@ export function RecurringScreen({ user }: { user: AppUser }) {
       {inactive.length > 0 && <Section title="Paused and ended">{inactive.map(row)}</Section>}
 
       <Fab label="Add" onClick={() => open()} />
-      <RecurringSheet
+      <RecurringPage
         open={sheet.open}
         onClose={() => setSheet((s) => ({ ...s, open: false }))}
         categories={categories}

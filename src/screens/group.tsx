@@ -4,7 +4,7 @@ import { Avatar } from '@/components/avatar'
 import { ConfirmSheet } from '@/components/confirm-sheet'
 import { GroupAutoLogCard } from '@/components/group-auto-log-card'
 import { GroupExpenseDetailSheet } from '@/components/group-expense-detail-sheet'
-import { GroupExpenseSheet } from '@/components/group-expense-sheet'
+import { GroupExpensePage } from '@/components/group-expense-page'
 import { GroupSettleUp } from '@/components/group-settle-up'
 import { ListRow } from '@/components/list-row'
 import { Money } from '@/components/money'
@@ -380,7 +380,7 @@ function GroupLedger({ me, group }: { me: Me; group: WithId<Group> }) {
         )}
       </section>
 
-      <GroupExpenseSheet
+      <GroupExpensePage
         open={form.open}
         onClose={() => setForm({ open: false, expense: form.expense })}
         group={group}

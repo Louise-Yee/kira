@@ -5,7 +5,7 @@ import { CategoryIcon } from '@/components/category-icon'
 import { CategoryPicker } from '@/components/category-picker'
 import { CoinBurst } from '@/components/coin-burst'
 import { GroupAutoLogCard } from '@/components/group-auto-log-card'
-import { GroupExpenseSheet } from '@/components/group-expense-sheet'
+import { GroupExpensePage } from '@/components/group-expense-page'
 import { GroupSettleUp } from '@/components/group-settle-up'
 import { EmptyState } from '@/components/empty-state'
 import { Fab } from '@/components/fab'
@@ -288,7 +288,7 @@ function ComponentGallery() {
       <p data-testid="auto-log">auto-log: {autoLog ? `${autoLog.enabled} ${autoLog.categoryId}` : 'none'}</p>
       <PillButton onClick={() => setGroupOpen(true)}>Group expense</PillButton>
       <p data-testid="group-expense">group expense: {groupExpense}</p>
-      <GroupExpenseSheet
+      <GroupExpensePage
         open={groupOpen}
         onClose={() => setGroupOpen(false)}
         group={fakeGroup}

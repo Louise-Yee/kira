@@ -1,9 +1,9 @@
 import { DatePicker } from '@/components/date-picker'
 import { useState } from 'react'
 import { EntryFields } from '@/components/entry-fields'
-import { entryProblem, sameEntry, type Entry } from '@/lib/entry'
+import { entryProblem, type Entry } from '@/lib/entry'
 import { FormPage } from '@/components/form-page'
-import { useFormDirty } from '@/lib/form-dirty'
+import { useFormChanged } from '@/lib/form-dirty'
 import { SheetActions } from '@/components/sheet-actions'
 import { success, warning } from '@/lib/haptics'
 import { todayISO } from '@/lib/date'
@@ -41,8 +41,7 @@ function Form({ initial, categories, onSave, onDelete, onClose }: Omit<Props, 'o
     note: initial?.note ?? '',
   })
   const [date, setDate] = useState(initial?.date ?? todayISO())
-  const [start] = useState({ entry, date })
-  useFormDirty(date !== start.date || !sameEntry(entry, start.entry))
+  useFormChanged({ entry, date })
   const fetched = useRate(entry.currency, date)
   const money = toHome(entry.amount, entry.currency, entry.rate ?? fetched.rate)
 

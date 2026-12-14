@@ -4,13 +4,14 @@ import { DatePicker } from '@/components/date-picker'
 import { MemberChips, type Person } from '@/components/member-chips'
 import { Money } from '@/components/money'
 import { Segmented } from '@/components/segmented'
-import { Sheet } from '@/components/sheet'
+import { FormPage } from '@/components/form-page'
 import { SheetActions } from '@/components/sheet-actions'
 import { TextField } from '@/components/text-field'
 import { todayISO } from '@/lib/date'
 import type { Group, WithId } from '@/lib/db'
 import { evenShares, sharesProblem, type ExpenseDraft, type GroupExpense } from '@/lib/group-ledger'
 import { membersOf } from '@/lib/groups'
+import { useFormChanged } from '@/lib/form-dirty'
 import { success } from '@/lib/haptics'
 
 type Props = {
@@ -29,12 +30,12 @@ const modes = [
   { value: 'exact', label: 'Exact amounts' },
 ] as const
 
-export function GroupExpenseSheet({ open, onClose, initial, ...rest }: Props) {
+export function GroupExpensePage({ open, onClose, initial, ...rest }: Props) {
   return (
-    <Sheet open={open} onClose={onClose} title={initial ? 'Edit expense' : 'Add expense'} size="full">
+    <FormPage open={open} onClose={onClose} title={initial ? 'Edit expense' : 'Add expense'}>
       {/* Mounted only while open, so the form starts fresh each time. */}
       <Form initial={initial} onClose={onClose} {...rest} />
-    </Sheet>
+    </FormPage>
   )
 }
 
@@ -54,6 +55,7 @@ function Form({ group, meUid, initial, onSave, onClose }: Omit<Props, 'open'>) {
   )
   const [picked, setPicked] = useState<string[]>(initialUids)
   const [exact, setExact] = useState<Record<string, number>>(initial?.shares ?? {})
+  useFormChanged({ title, amount, date, paidBy, mode, picked, exact })
 
   // Keep the member order of the group, whatever order the taps came in.
   const chosen = people.filter((p) => picked.includes(p.uid)).map((p) => p.uid)

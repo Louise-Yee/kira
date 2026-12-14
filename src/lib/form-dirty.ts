@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 
 /** How a `FormPage` hears whether its form has unsaved changes. */
 export const FormDirty = createContext<(dirty: boolean) => void>(() => {})
@@ -10,4 +10,11 @@ export function useFormDirty(dirty: boolean) {
     set(dirty)
     return () => set(false)
   }, [dirty, set])
+}
+
+/** Marks the form changed once `state` (everything the user can edit, as plain data) differs from how it started. */
+export function useFormChanged<T>(state: T) {
+  const text = JSON.stringify(state)
+  const [start] = useState(text)
+  useFormDirty(text !== start)
 }
