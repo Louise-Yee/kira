@@ -73,6 +73,30 @@ test('the keypad does arithmetic: 2.80 + 8.5 is 11.30', async ({ signIn }, testI
   await expect(amount.getByText("Can't divide by 0.")).toBeVisible()
 })
 
+test('the keyboard does arithmetic in the amount field: 280 + 8.5 is 11.30', async ({ signIn }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'a keyboard and a mouse')
+  const alice = await signIn('Alice')
+  const { page } = alice
+  await page.getByRole('button', { name: 'Add', exact: true }).click()
+  const field = page.getByRole('textbox', { name: 'Amount' })
+
+  // Digits fill from the right until the first operator.
+  await field.pressSequentially('280')
+  await expect(field).toHaveValue('2.80')
+  await field.pressSequentially('+8.5')
+  await expect(page.getByText('2.80 + 8.5', { exact: true })).toBeVisible()
+  await expect(field).toHaveValue('11.30')
+
+  // Enter works it out and stays on the page; leaving the field keeps the amount.
+  await field.press('Enter')
+  await expect(page.getByText('2.80 + 8.5', { exact: true })).toBeHidden()
+  await expect(field).toHaveValue('11.30')
+
+  // / is ÷; dividing by zero says so.
+  await field.pressSequentially('/0')
+  await expect(page.getByText("Can't divide by 0.")).toBeVisible()
+})
+
 test('add, edit and delete a transaction', async ({ signIn }) => {
   const alice = await signIn('Alice')
   const { page } = alice

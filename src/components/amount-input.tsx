@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { animate, useReducedMotion } from 'motion/react'
 import { AmountSheet } from '@/components/amount-sheet'
 import { CurrencySelect } from '@/components/currency-select'
+import { calcKeyFor, calcProblem, expressionText, pressCalc, startCalc, totalOf, type Calc } from '@/lib/calc'
 import { currencySymbol, digitsToSen, formatSen, minorDigits, HOME } from '@/lib/money'
 import { pop } from '@/lib/motion'
 import { useBlink } from '@/lib/use-blink'
@@ -43,7 +44,26 @@ export function AmountInput({ value, onChange, currency = HOME, onCurrency, auto
   const { restart, stop } = useBlink(caret, 'opacity')
   useEffect(() => (focused ? restart() : stop()), [focused, value, restart, stop])
   const font = cn('font-extrabold tracking-tight tabular-nums', size === 'sm' ? 'text-2xl' : 'text-6xl')
-  const text = formatSen(value, minorDigits(currency))
+  const digits = minorDigits(currency)
+  const text = formatSen(value, digits)
+
+  // Typing arithmetic with a keyboard (`pad` amounts only): digits fill from the right until the first operator, then
+  // it is the keypad's calculator. `held` is dropped whenever the amount changed behind its back (a reset, a paste).
+  const [held, setHeld] = useState<Calc>(() => startCalc(value))
+  const calc = totalOf(held, digits) === value ? held : startCalc(value)
+  const typesSums = !!pad && !usePad
+  const expression = typesSums ? expressionText(calc) : null
+  const problem = typesSums ? calcProblem(calc) : null
+  const press = (e: KeyboardEvent<HTMLInputElement>) => {
+    const key = calcKeyFor(e.key)
+    if (!typesSums || !key || e.ctrlKey || e.metaKey || e.altKey) return
+    // Until the first operator the field is the plain TNG one, so only an operator starts a sum.
+    if (calc.mode === 'tng' && !'+-*/'.includes(key)) return
+    e.preventDefault()
+    const next = pressCalc(calc, key, digits)
+    setHeld(next)
+    onChange(totalOf(next, digits))
+  }
 
   // Typing in the middle makes no sense in this model: keep the caret at the end.
   useLayoutEffect(() => {
@@ -63,6 +83,12 @@ export function AmountInput({ value, onChange, currency = HOME, onCurrency, auto
 
   return (
     <>
+      {typesSums && (
+        // Always there, so the figure doesn't jump when the first operator comes in.
+        <p aria-live="polite" className={cn('min-h-6 text-center font-heading text-base', problem ? 'text-destructive' : 'text-muted-foreground')}>
+          {problem ?? expression}
+        </p>
+      )}
       <div className={cn('flex items-baseline justify-center gap-2 font-heading', className)}>
         {onCurrency ? (
           <CurrencySelect value={currency} onChange={onCurrency} className="self-center" />
@@ -89,9 +115,16 @@ export function AmountInput({ value, onChange, currency = HOME, onCurrency, auto
             <input
               ref={ref}
               value={text}
-              onChange={(e) => onChange(digitsToSen(e.target.value))}
+              onChange={(e) => {
+                if (calc.mode === 'tng') onChange(digitsToSen(e.target.value))
+              }}
+              onKeyDown={press}
               onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
+              onBlur={() => {
+                setFocused(false)
+                // Leaving the field settles a sum, as `=` does.
+                if (calc.mode === 'expr') setHeld(startCalc(totalOf(calc, digits)))
+              }}
               onSelect={(e) => {
                 const el = e.currentTarget
                 const end = el.value.length
