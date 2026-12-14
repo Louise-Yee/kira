@@ -11,9 +11,36 @@ export async function tab(u: User, name: 'Home' | 'Insights' | 'Recurring' | 'Sp
 /** The open sheet (dialog) with this title. */
 export const sheet = (u: User, title: string | RegExp) => u.page.getByRole('dialog', { name: title })
 
-/** Types an amount the way a person does on the TNG-style pad: "3000" is RM 30.00. */
+const isTouch = (u: User) => u.page.evaluate(() => matchMedia('(pointer: coarse)').matches)
+
+/**
+ * Types an amount the way a person does on the TNG-style pad: "3000" is RM 30.00. With a mouse it is typed into the
+ * field. On a touch screen the main amount of a form is tapped on the keypad sheet instead (a new form opens it by
+ * itself), then Done; small amounts (split rows) stay plain fields.
+ */
 export const typeAmount = async (u: User, digits: string, nth = 0) => {
-  await u.page.getByLabel('Amount').nth(nth).fill(digits)
+  const { page } = u
+  const field = page.getByRole('textbox', { name: 'Amount' }).nth(nth)
+  const trigger = page.getByRole('button', { name: /^Amount / }).nth(nth)
+  const keypad = page.getByRole('group', { name: 'Keypad' })
+  if (!(await isTouch(u)) || ((await trigger.count()) === 0 && (await field.count()) > 0 && !(await keypad.isVisible()))) {
+    return field.fill(digits)
+  }
+  // A new form opens the keypad by itself, a moment after the page is there; an edit waits to be tapped, and the
+  // keypad adds to what is there, so clear it first.
+  if (!(await keypad.waitFor({ timeout: 1500 }).then(() => true, () => false))) {
+    await trigger.click()
+    for (let i = 0; i < 12; i++) await keypad.getByRole('button', { name: 'Delete' }).click()
+  }
+  for (const d of digits) await keypad.getByRole('button', { name: d, exact: true }).click()
+  await page.getByRole('dialog', { name: 'Amount' }).getByRole('button', { name: 'Done' }).click()
+  await expect(keypad).toBeHidden()
+}
+
+/** The amount field shows this text ("12.50"). */
+export const expectAmount = async (u: User, text: string) => {
+  if (await isTouch(u)) await expect(u.page.getByRole('button', { name: `Amount ${text}` })).toBeVisible()
+  else await expect(u.page.getByLabel('Amount')).toHaveValue(text)
 }
 
 /** Taps the category's chip in the open form (expense ones come first, so "Other" is the expense one). */

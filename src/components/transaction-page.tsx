@@ -2,7 +2,8 @@ import { DatePicker } from '@/components/date-picker'
 import { useState } from 'react'
 import { EntryFields } from '@/components/entry-fields'
 import { entryProblem, type Entry } from '@/lib/entry'
-import { Sheet } from '@/components/sheet'
+import { FormPage } from '@/components/form-page'
+import { useFormChanged } from '@/lib/form-dirty'
 import { SheetActions } from '@/components/sheet-actions'
 import { success, warning } from '@/lib/haptics'
 import { todayISO } from '@/lib/date'
@@ -22,12 +23,12 @@ type Props = {
   onDelete?: () => void
 }
 
-export function TransactionSheet({ open, onClose, initial, ...rest }: Props) {
+export function TransactionPage({ open, onClose, initial, ...rest }: Props) {
   return (
-    <Sheet open={open} onClose={onClose} title={initial ? 'Edit transaction' : 'New transaction'} size="full">
+    <FormPage open={open} onClose={onClose} title={initial ? 'Edit transaction' : 'New transaction'}>
       {/* Mounted only while open, so the form starts fresh each time. */}
       <Form initial={initial} onClose={onClose} {...rest} />
-    </Sheet>
+    </FormPage>
   )
 }
 
@@ -40,6 +41,7 @@ function Form({ initial, categories, onSave, onDelete, onClose }: Omit<Props, 'o
     note: initial?.note ?? '',
   })
   const [date, setDate] = useState(initial?.date ?? todayISO())
+  useFormChanged({ entry, date })
   const fetched = useRate(entry.currency, date)
   const money = toHome(entry.amount, entry.currency, entry.rate ?? fetched.rate)
 

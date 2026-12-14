@@ -4,7 +4,8 @@ import { EntryFields } from '@/components/entry-fields'
 import { entryProblem, type Entry } from '@/lib/entry'
 import { PillButton } from '@/components/pill-button'
 import { Segmented } from '@/components/segmented'
-import { Sheet, SheetFooter } from '@/components/sheet'
+import { FormPage } from '@/components/form-page'
+import { SheetFooter } from '@/components/sheet'
 import { SheetActions } from '@/components/sheet-actions'
 import { TextField } from '@/components/text-field'
 import { Toggle } from '@/components/toggle'
@@ -12,6 +13,7 @@ import { error, success, warning } from '@/lib/haptics'
 import { shortDate, todayISO } from '@/lib/date'
 import { useDisplayCurrency } from '@/lib/display-currency'
 import { useRate } from '@/lib/fx'
+import { useFormChanged } from '@/lib/form-dirty'
 import { entered, toHome } from '@/lib/money'
 import type { Category, Recurring, RecurringDraft, WithId } from '@/lib/db'
 import { nextDate, restartFloor, scheduleChanged, type Freq, type RecurrenceEnd } from '@/lib/recurrence'
@@ -51,12 +53,12 @@ const endOptions = [
   { value: 'count', label: 'After' },
 ] as const satisfies readonly { value: RecurrenceEnd['type']; label: string }[]
 
-export function RecurringSheet({ open, onClose, initial, ...rest }: Props) {
+export function RecurringPage({ open, onClose, initial, ...rest }: Props) {
   return (
-    <Sheet open={open} onClose={onClose} title={initial ? 'Edit recurring' : 'New recurring'} size="full">
+    <FormPage open={open} onClose={onClose} title={initial ? 'Edit recurring' : 'New recurring'}>
       {/* Mounted only while open, so the form starts fresh each time. */}
       <Form initial={initial} onClose={onClose} {...rest} />
-    </Sheet>
+    </FormPage>
   )
 }
 
@@ -84,6 +86,7 @@ function Form({ initial, categories, onSave, countTransactions, onDelete, onClos
   const [endDate, setEndDate] = useState(initial?.end.type === 'date' ? initial.end.value : '')
   const [endCount, setEndCount] = useState(initial?.end.type === 'count' ? String(initial.end.value) : '')
   const [paused, setPaused] = useState(initial?.paused ?? false)
+  useFormChanged({ entry, preset, interval, unit, pickedStart, endType, endDate, endCount, paused })
 
   // The latest rate: each payment is converted again when it posts, so this one is an estimate.
   const fetched = useRate(entry.currency)

@@ -12,8 +12,9 @@ import { SheetActions } from '@/components/sheet-actions'
 import { PillButton } from '@/components/pill-button'
 import { Segmented } from '@/components/segmented'
 import { Section } from '@/components/section'
-import { Sheet } from '@/components/sheet'
+import { FormPage } from '@/components/form-page'
 import { TextField } from '@/components/text-field'
+import { useFormChanged } from '@/lib/form-dirty'
 import { success, warning } from '@/lib/haptics'
 import { todayISO } from '@/lib/date'
 import { useDisplayCurrency } from '@/lib/display-currency'
@@ -81,11 +82,10 @@ const emptyForm: SplitForm = {
 
 export function SplitEditor({ open, onClose, initial, onShare, ...rest }: Props) {
   return (
-    <Sheet
+    <FormPage
       open={open}
       onClose={onClose}
       title={initial ? 'Edit split' : 'New split'}
-      size="full"
       action={
         initial &&
         onShare && (
@@ -97,7 +97,7 @@ export function SplitEditor({ open, onClose, initial, onShare, ...rest }: Props)
     >
       {/* Mounted only while open, so the form starts fresh each time. */}
       <Form initial={initial} onClose={onClose} {...rest} />
-    </Sheet>
+    </FormPage>
   )
 }
 
@@ -118,6 +118,7 @@ function Form({ initial, categories, suggestions, friends, onSave, onDelete, onP
   const [categoryId, setCategoryId] = useState<string | null>(
     initial?.categoryId ?? (choices.find((c) => c.name === 'Food') ?? choices[0])?.id ?? null,
   )
+  useFormChanged({ title, date, form, currency, manualRate, percentText, categoryId, newName })
 
   // The percentage is typed as text; an unreadable value counts as 0 for the preview and blocks saving.
   const percent = parsePercent(percentText)

@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { animate, useReducedMotion } from 'motion/react'
+import { AmountSheet } from '@/components/amount-sheet'
 import { CurrencySelect } from '@/components/currency-select'
-import { Numpad } from '@/components/numpad'
-import { currencySymbol, digitsToSen, formatSen, minorDigits, pressKey, HOME } from '@/lib/money'
+import { currencySymbol, digitsToSen, formatSen, minorDigits, pressKey, HOME, type Key } from '@/lib/money'
 import { pop } from '@/lib/motion'
 import { useBlink } from '@/lib/use-blink'
 import { useTouch } from '@/lib/use-media-query'
@@ -17,7 +17,9 @@ type Props = {
   /** Makes the prefix a currency picker. */
   onCurrency?: (currency: string) => void
   autoFocus?: boolean
-  /** On touch screens, type with a keypad pinned in the sheet instead of the OS keyboard. Needs to be inside a `Sheet`. */
+  /** With `pad`, on touch screens open the keypad sheet as soon as this mounts (the amount is the first thing a new form needs). */
+  autoOpen?: boolean
+  /** On touch screens, tapping the amount opens a keypad sheet instead of the OS keyboard. Works anywhere, in a form page or a sheet. */
   pad?: boolean
   /** `sm` for rows in a list (split items), `lg` (default) for the one big amount on a form. */
   size?: 'lg' | 'sm'
@@ -29,12 +31,18 @@ type Props = {
  * A real numeric input so the phone's number pad opens; typing, backspace and paste
  * all go through digitsToSen.
  */
-export function AmountInput({ value, onChange, currency = HOME, onCurrency, autoFocus, pad, size = 'lg', className }: Props) {
+export function AmountInput({ value, onChange, currency = HOME, onCurrency, autoFocus, autoOpen, pad, size = 'lg', className }: Props) {
   const ref = useRef<HTMLInputElement>(null)
   const touch = useTouch()
   const usePad = !!pad && touch
-  // The keypad never opens the OS keyboard, so touch can focus right away too.
-  const focus = autoFocus && (!touch || usePad)
+  const [picking, setPicking] = useState(false)
+  // Next tick, so a form page has pushed its own history entry first.
+  useEffect(() => {
+    if (!autoOpen || !usePad) return
+    const t = setTimeout(() => setPicking(true), 0)
+    return () => clearTimeout(t)
+  }, [autoOpen, usePad])
+  const focus = autoFocus && !touch
   const [focused, setFocused] = useState(false)
   const caret = useRef<HTMLSpanElement>(null)
   // Quick taps can land before a re-render, so each press builds on the last one, not on a stale `value`.
@@ -49,6 +57,7 @@ export function AmountInput({ value, onChange, currency = HOME, onCurrency, auto
   useEffect(() => (focused ? restart() : stop()), [focused, value, restart, stop])
   const font = cn('font-extrabold tracking-tight tabular-nums', size === 'sm' ? 'text-2xl' : 'text-6xl')
   const text = formatSen(value, minorDigits(currency))
+  const press = (k: Key) => onChange((latest.current = pressKey(latest.current, k)))
 
   // Typing in the middle makes no sense in this model: keep the caret at the end.
   useLayoutEffect(() => {
@@ -76,43 +85,54 @@ export function AmountInput({ value, onChange, currency = HOME, onCurrency, auto
             {currencySymbol(currency)}
           </span>
         )}
-        {/* The hidden mirror sizes the box to the exact text, so the caret sits right at the end of it. */}
-        <span className="relative inline-grid">
-          <span aria-hidden className={cn('invisible col-start-1 row-start-1 whitespace-pre', font)}>
+        {usePad ? (
+          <button
+            type="button"
+            onClick={() => setPicking(true)}
+            aria-label={`Amount ${text}`}
+            className={cn('min-h-11 rounded-inner', font, value === 0 ? 'text-muted-foreground' : 'text-foreground')}
+          >
             {text}
-          </span>
-          <input
-            ref={ref}
-            value={text}
-            onChange={(e) => onChange(digitsToSen(e.target.value))}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            onSelect={(e) => {
-              const el = e.currentTarget
-              const end = el.value.length
-              if (el.selectionStart !== end || el.selectionEnd !== end) el.setSelectionRange(end, end)
-            }}
-            inputMode={usePad ? 'none' : 'numeric'}
-            autoFocus={focus}
-            data-autofocus={focus || undefined}
-            autoComplete="off"
-            aria-label="Amount"
-            className={cn(
-              'col-start-1 row-start-1 min-h-11 w-0 min-w-full bg-transparent caret-transparent outline-none',
-              font,
-              value === 0 ? 'text-muted-foreground' : 'text-foreground',
-            )}
-          />
-          {focused && (
-            <span
-              ref={caret}
-              aria-hidden
-              className={cn('absolute inset-y-0 left-full my-auto ml-px rounded-full bg-primary', size === 'sm' ? 'h-6 w-0.5' : 'h-12 w-1')}
+          </button>
+        ) : (
+          // The hidden mirror sizes the box to the exact text, so the caret sits right at the end of it.
+          <span className="relative inline-grid">
+            <span aria-hidden className={cn('invisible col-start-1 row-start-1 whitespace-pre', font)}>
+              {text}
+            </span>
+            <input
+              ref={ref}
+              value={text}
+              onChange={(e) => onChange(digitsToSen(e.target.value))}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              onSelect={(e) => {
+                const el = e.currentTarget
+                const end = el.value.length
+                if (el.selectionStart !== end || el.selectionEnd !== end) el.setSelectionRange(end, end)
+              }}
+              inputMode="numeric"
+              autoFocus={focus}
+              data-autofocus={focus || undefined}
+              autoComplete="off"
+              aria-label="Amount"
+              className={cn(
+                'col-start-1 row-start-1 min-h-11 w-0 min-w-full bg-transparent caret-transparent outline-none',
+                font,
+                value === 0 ? 'text-muted-foreground' : 'text-foreground',
+              )}
             />
-          )}
-        </span>
+            {focused && (
+              <span
+                ref={caret}
+                aria-hidden
+                className={cn('absolute inset-y-0 left-full my-auto ml-px rounded-full bg-primary', size === 'sm' ? 'h-6 w-0.5' : 'h-12 w-1')}
+              />
+            )}
+          </span>
+        )}
       </div>
-      {usePad && <Numpad field={ref} onKey={(k) => onChange((latest.current = pressKey(latest.current, k)))} />}
+      {usePad && <AmountSheet open={picking} onClose={() => setPicking(false)} text={text} symbol={currencySymbol(currency)} empty={value === 0} onKey={press} />}
     </>
   )
 }

@@ -5,7 +5,7 @@ import { CategoryIcon } from '@/components/category-icon'
 import { CategoryPicker } from '@/components/category-picker'
 import { CoinBurst } from '@/components/coin-burst'
 import { GroupAutoLogCard } from '@/components/group-auto-log-card'
-import { GroupExpenseSheet } from '@/components/group-expense-sheet'
+import { GroupExpensePage } from '@/components/group-expense-page'
 import { GroupSettleUp } from '@/components/group-settle-up'
 import { EmptyState } from '@/components/empty-state'
 import { Fab } from '@/components/fab'
@@ -15,7 +15,7 @@ import { PillButton } from '@/components/pill-button'
 import { Segmented } from '@/components/segmented'
 import { SheetActions } from '@/components/sheet-actions'
 import { Sheet } from '@/components/sheet'
-import { TransactionSheet } from '@/components/transaction-sheet'
+import { TransactionPage } from '@/components/transaction-page'
 import { ReceiptSheet } from '@/components/receipt-sheet'
 import { UpdateSheet } from '@/components/update-sheet'
 import { coinBurst } from '@/lib/haptics'
@@ -288,7 +288,7 @@ function ComponentGallery() {
       <p data-testid="auto-log">auto-log: {autoLog ? `${autoLog.enabled} ${autoLog.categoryId}` : 'none'}</p>
       <PillButton onClick={() => setGroupOpen(true)}>Group expense</PillButton>
       <p data-testid="group-expense">group expense: {groupExpense}</p>
-      <GroupExpenseSheet
+      <GroupExpensePage
         open={groupOpen}
         onClose={() => setGroupOpen(false)}
         group={fakeGroup}
@@ -335,7 +335,7 @@ function ComponentGallery() {
       </PillButton>
       <p data-testid="saved">saved: {saved ? JSON.stringify(saved) : 'none'}</p>
       <p data-testid="deletes">deletes: {deletes}</p>
-      <TransactionSheet
+      <TransactionPage
         open={tx !== null}
         onClose={() => setTx(null)}
         categories={fakeCategories}
