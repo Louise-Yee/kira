@@ -11,6 +11,19 @@ export type ChangelogEntry = {
 /** Newest first. */
 export const changelog: ChangelogEntry[] = [
   {
+    version: '0.2.1',
+    items: [
+      {
+        title: 'Add up amounts as you type',
+        text: 'In the amount field you can now type something like 2.80 + 8.50 and get the total. You can also subtract, multiply and divide. On your phone use the keypad, and on a computer just type on your keyboard.',
+      },
+      {
+        title: 'Adding and editing is a full page',
+        text: 'Adding or editing an expense, a repeating payment or a group expense now opens a full page with a back button. The keypad has its own panel that opens when you tap the amount.',
+      },
+    ],
+  },
+  {
     version: '0.2.0',
     items: [
       {
