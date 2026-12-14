@@ -36,8 +36,6 @@ test('flick sideways to move between tabs', async ({ signIn }, testInfo) => {
   const add = page.getByRole('button', { name: 'Add', exact: true })
   await expect(add).toHaveCount(1) // the pages that slid out are gone
   await add.click()
-  // A new transaction opens its keypad on top of the page; put that away to look at the page itself.
-  await sheet(alice, 'Amount').getByRole('button', { name: 'Done' }).click()
   await expect(sheet(alice, 'New transaction')).toBeVisible()
   await flick(alice, 'left')
   await expect(sheet(alice, 'New transaction')).toBeVisible()
