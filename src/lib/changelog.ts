@@ -11,6 +11,15 @@ export type ChangelogEntry = {
 /** Newest first. */
 export const changelog: ChangelogEntry[] = [
   {
+    version: '0.2.2',
+    items: [
+      {
+        title: 'Your balance carries over to the next month',
+        text: 'The card at the top of Home now adds what was left over from the months before. If you ended November with RM 900 to spare, December starts with it, and if you overspent, December starts with that amount owed. A line under the number tells you how much came from earlier months.',
+      },
+    ],
+  },
+  {
     version: '0.2.1',
     items: [
       {
