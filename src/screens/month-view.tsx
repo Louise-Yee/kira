@@ -36,11 +36,13 @@ type Props = {
   trend: readonly MonthTotals[] | undefined
   /** The display currency and each transaction's value in it. */
   view: ReturnType<typeof shownIn>
+  /** Balance brought in from the months before, in the display currency; undefined until known (the card then shows this month alone). */
+  carried?: number
   onAdd: () => void
   onEdit: (tx: WithId<Transaction>) => void
 }
 
-export function MonthView({ name, ym, today, onMonthChange, transactions, categories, trend, view, onAdd, onEdit }: Props) {
+export function MonthView({ name, ym, today, onMonthChange, transactions, categories, trend, view, carried, onAdd, onEdit }: Props) {
   const { currency, amountOf } = view
   const { income, expense } = totals(transactions ?? [], amountOf)
   const days = groupByDay(transactions ?? [], amountOf)
@@ -65,7 +67,12 @@ export function MonthView({ name, ym, today, onMonthChange, transactions, catego
         {/* screen blend: dark glyphs vanish into the blue, bright ones glow */}
         <Ascii field={heroField} cell={6} floor={0.2} className="absolute inset-0 size-full opacity-50 mix-blend-screen" />
         <p className="relative text-base font-semibold opacity-85">Left in {monthName(ym)}</p>
-        <Money sen={income - expense} currency={currency} countUp className="relative mt-1 block font-heading text-5xl font-extrabold tracking-tight" />
+        <Money sen={income - expense + (carried ?? 0)} currency={currency} countUp className="relative mt-1 block font-heading text-5xl font-extrabold tracking-tight" />
+        {!!carried && (
+          <p className="relative mt-1 text-base opacity-85">
+            <Money sen={carried} currency={currency} sign /> brought forward
+          </p>
+        )}
       </motion.section>
 
       <div className="grid grid-cols-2 gap-3">
