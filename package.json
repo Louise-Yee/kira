@@ -1,8 +1,8 @@
 {
   "name": "expense-tracker",
   "private": true,
-  "version": "0.2.1",
-  "minVersion": "0.1.5",
+  "version": "0.2.2",
+  "minVersion": "0.2.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
