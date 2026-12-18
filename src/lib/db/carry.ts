@@ -27,23 +27,51 @@ export async function fetchCarrySums(uid: string, ym: string): Promise<CarrySums
   return { income, expense, deletedIncome, deletedExpense }
 }
 
+const cacheKey = (uid: string, ym: string) => `kira.carried.${uid}.${ym}`
+
+/** The last carried balance this device got for the month, so offline (or while loading) a recent one still shows. */
+function readCached(uid: string, ym: string): number | undefined {
+  try {
+    const raw = localStorage.getItem(cacheKey(uid, ym))
+    const n = raw === null ? NaN : Number(raw)
+    return Number.isInteger(n) ? n : undefined
+  } catch {
+    return undefined
+  }
+}
+
+function writeCached(uid: string, ym: string, sen: number) {
+  try {
+    localStorage.setItem(cacheKey(uid, ym), String(sen))
+  } catch {
+    // storage blocked: the balance is just asked for again next time
+  }
+}
+
 /**
- * The balance brought into month `ym` (income minus expense of everything before it), in RM sen. Undefined while it
- * loads, and when the server can't be reached. Not a listener: it asks again when `ym` changes and whenever
- * `version` does, so pass something that changes when the transactions do. The old value stays until the new one is in.
+ * The balance brought into month `ym` (income minus expense of everything before it), in RM sen. Not a listener: it
+ * asks the server when `ym` changes and whenever `version` does (see `carryVersion`), keeping the previous value until
+ * the new one is in. While it loads, and when the server can't be reached, it is the last one this device got for that
+ * month, or undefined if there is none. `version` undefined waits (the transactions it is made from haven't loaded).
  */
-export function useCarried(uid: string, ym: string, version: string): number | undefined {
-  const [state, setState] = useState<{ ym: string; sen: number }>()
+export function useCarried(uid: string, ym: string, version: string | undefined): number | undefined {
+  const key = `${uid}|${ym}`
+  const [state, setState] = useState<{ key: string; sen: number }>()
   useEffect(() => {
+    if (version === undefined) return
     let live = true
     fetchCarrySums(uid, ym).then(
-      (sums) => live && setState({ ym, sen: carriedSen(sums) }),
+      (sums) => {
+        const sen = carriedSen(sums)
+        writeCached(uid, ym, sen)
+        if (live) setState({ key, sen })
+      },
       (e) => live && reportError(e instanceof Error ? e : new Error('carry-over aggregation failed')),
     )
     return () => {
       live = false
     }
-  }, [uid, ym, version])
+  }, [uid, ym, key, version])
   // Another month's value would be wrong here.
-  return state?.ym === ym ? state.sen : undefined
+  return state?.key === key ? state.sen : readCached(uid, ym)
 }

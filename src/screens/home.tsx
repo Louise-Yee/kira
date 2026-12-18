@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { toastUndo } from '@/lib/toast'
-import { deleteTransaction, saveTransaction, useCategories, useMonthWithin, type Transaction, type TrendWindow, type WithId } from '@/lib/db'
+import { deleteTransaction, saveTransaction, useCarried, useCategories, useMonthWithin, type Transaction, type TrendWindow, type WithId } from '@/lib/db'
+import { carriedIn, carryVersion } from '@/lib/carry'
 import { monthlyTotals } from '@/lib/chart-data'
-import { shownIn } from '@/lib/display'
+import { monthRange } from '@/lib/date'
+import { rateOn, shownIn } from '@/lib/display'
 import { useDisplayCurrency } from '@/lib/display-currency'
 import { useRateSeries } from '@/lib/fx'
 import type { AppUser } from '@/lib/firebase'
@@ -20,7 +22,13 @@ export function Home({ user, today, ym, onYm, addRequest, trend }: { user: AppUs
   const transactions = useMonthWithin(user.uid, ym, currentYm, trend.transactions)
   // Totals in the display currency, each transaction at the rate on its own date.
   const display = useDisplayCurrency()
-  const view = shownIn(display, useRateSeries(display, ym < trend.months[0] ? ym : trend.months[0], currentYm))
+  const series = useRateSeries(display, ym < trend.months[0] ? ym : trend.months[0], currentYm)
+  const view = shownIn(display, series)
+  // The balance brought in from before this month, asked for again when a transaction dated before it changes.
+  const carriedRm = useCarried(user.uid, ym, trend.transactions && carryVersion(trend.transactions, monthRange(ym).start))
+  // Converted at the rate on the month's first day (one for all the months before, and the same whenever it is looked
+  // at), so a foreign currency is approximate.
+  const carried = carriedRm === undefined ? undefined : (carriedIn(carriedRm, view.currency, rateOn(series, monthRange(ym).start)) ?? undefined)
   // `open` and `tx` are separate so the sheet keeps its title while it slides out.
   const [sheet, setSheet] = useState<{ open: boolean; tx?: WithId<Transaction> }>({ open: false })
 
@@ -44,6 +52,7 @@ export function Home({ user, today, ym, onYm, addRequest, trend }: { user: AppUs
         categories={categories}
         trend={trend.transactions && monthlyTotals(trend.transactions, trend.months, view.amountOf)}
         view={view}
+        carried={carried}
         onAdd={() => setSheet({ open: true })}
         onEdit={(tx) => setSheet({ open: true, tx })}
       />
