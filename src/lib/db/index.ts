@@ -18,6 +18,7 @@ export {
   saveRecurring,
   useRecurring,
 } from './recurring'
+export { useCarried } from './carry'
 export { exportBackup, importBackup } from './backup'
 export { usePublicReceipt } from './shares'
 export { findByEmails, useDirectoryPublisher } from './directory'
