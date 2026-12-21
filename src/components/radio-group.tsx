@@ -11,10 +11,12 @@ type Props<V extends string> = {
   value: V
   onChange: (value: V) => void
   className?: string
+  /** Size to the labels instead of filling the row; the options get roomier padding. */
+  fit?: boolean
 }
 
 /** Pill radio group: one option is always selected, and a thumb slides between them. */
-export function RadioGroup<V extends string>({ options, value, onChange, className }: Props<V>) {
+export function RadioGroup<V extends string>({ options, value, onChange, className, fit }: Props<V>) {
   const id = useId()
 
   // Arrow keys move the selection and the focus together, like a native radio group.
@@ -29,7 +31,7 @@ export function RadioGroup<V extends string>({ options, value, onChange, classNa
   }
 
   return (
-    <div role="radiogroup" onKeyDown={onKeyDown} className={cn('flex rounded-full bg-secondary p-2', className)}>
+    <div role="radiogroup" onKeyDown={onKeyDown} className={cn('flex rounded-full bg-secondary p-2', fit && 'w-fit', className)}>
       {options.map((o) => {
         const active = o.value === value
         return (
@@ -42,7 +44,9 @@ export function RadioGroup<V extends string>({ options, value, onChange, classNa
             whileTap={press}
             onClick={() => onChange(o.value)}
             className={cn(
-              'relative h-11 flex-1 rounded-full px-3 text-base font-semibold',
+              'relative h-11 flex-1 rounded-full text-base font-semibold',
+              // Filling the row, the labels share what room there is (four fit a phone); sized to the labels they get more air.
+              fit ? 'px-3' : 'px-1.5',
               active ? 'text-primary-foreground' : 'text-muted-foreground',
             )}
           >

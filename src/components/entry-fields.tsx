@@ -61,7 +61,7 @@ export function EntryFields({ value, onChange, categories, keepCategoryId, autoF
             options={kindOptions}
             value={value.kind}
             onChange={(kind) => onChange({ ...value, kind, categoryId: startingCategory(categories, kind, keepCategoryId) })}
-            className="w-fit"
+            fit
           />
         }
       >
