@@ -52,11 +52,13 @@ export function RecurringScreen({ user }: { user: AppUser }) {
       <ListRow
         key={r.id}
         icon={<CategoryIcon name={cat?.icon ?? 'other'} color={cat?.color ?? 'cat-1'} tile />}
-        title={r.note || cat?.name || 'Unknown category'}
+        title={cat?.name ?? 'Unknown category'}
+        // The note goes last, so a long one is what gets cut off, not the schedule.
         subtitle={[
           (r.original?.currency ?? HOME) !== currency && `≈ ${formatMoney(amountOf({ amount: r.amount, original: r.original, date: today }), currency)}`,
           describeFrequency(r.freq, r.interval),
           status,
+          r.note,
         ]
           .filter(Boolean)
           .join(' · ')}
