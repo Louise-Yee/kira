@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from
 import { animate, useReducedMotion } from 'motion/react'
 import { AmountSheet } from '@/components/amount-sheet'
 import { CurrencySelect } from '@/components/currency-select'
+import { ExpressionLine } from '@/components/expression-line'
 import { calcKeyFor, calcProblem, expressionText, pressCalc, startCalc, totalOf, type Calc } from '@/lib/calc'
 import { currencySymbol, digitsToSen, formatSen, minorDigits, HOME } from '@/lib/money'
 import { pop } from '@/lib/motion'
@@ -83,12 +84,7 @@ export function AmountInput({ value, onChange, currency = HOME, onCurrency, auto
 
   return (
     <>
-      {typesSums && (
-        // Always there, so the figure doesn't jump when the first operator comes in.
-        <p aria-live="polite" className={cn('min-h-6 text-center font-heading text-base', problem ? 'text-destructive' : 'text-muted-foreground')}>
-          {problem ?? expression}
-        </p>
-      )}
+      {typesSums && <ExpressionLine expression={expression} problem={problem} live />}
       <div
         className={cn(
           'flex justify-center gap-2 font-heading',

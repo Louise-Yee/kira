@@ -101,9 +101,9 @@ test('auto-log puts my share of a group expense in my own transactions', async (
   await closeSheet(bob)
   await addGroupExpense(bob, 'Groceries run', '4000')
 
-  // The transaction row reads "<title> <category> <amount>" (the group's own expense row, on the People page still
+  // The transaction row reads "<category> <note> <amount>" (the group's own expense row, on the People page still
   // sliding out, reads "<title> <date> · paid by …").
-  const logged = (u: User) => u.page.getByRole('button', { name: /^Groceries run Other/ })
+  const logged = (u: User) => u.page.getByRole('button', { name: /^Other Groceries run/ })
   await tab(alice, 'Home')
   await expect(logged(alice)).toContainText('−RM 20.00')
   // Bob turned it off, so his own transactions stay empty.

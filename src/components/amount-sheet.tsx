@@ -1,9 +1,12 @@
 import { useRef, useState } from 'react'
+import { motion } from 'motion/react'
+import { ExpressionLine } from '@/components/expression-line'
 import { Numpad } from '@/components/numpad'
 import { PillButton } from '@/components/pill-button'
 import { Sheet, SheetFooter } from '@/components/sheet'
 import { calcProblem, canDot, expressionText, pressCalc, startCalc, totalOf, type CalcKey } from '@/lib/calc'
 import { currencySymbol, formatSen, minorDigits } from '@/lib/money'
+import { soft } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 type Props = {
@@ -34,25 +37,48 @@ function Pad({ onClose, value, onChange, currency }: Omit<Props, 'open'>) {
   const [calc, setCalc] = useState(() => startCalc(value))
   // Quick taps can land before a re-render, so each press builds on the last one, not on a stale state.
   const latest = useRef(calc)
+  // Off until the first key, so the figure the sheet opens with is simply there; every change after that animates.
+  const [typed, setTyped] = useState(false)
   const sen = totalOf(calc, digits)
+  const text = formatSen(sen, digits)
   const expression = expressionText(calc)
   const problem = calcProblem(calc)
 
   const press = (key: CalcKey) => {
     latest.current = pressCalc(latest.current, key, digits)
     setCalc(latest.current)
+    setTyped(true)
     onChange(totalOf(latest.current, digits))
   }
 
   return (
     <>
       <div aria-live="polite" className="flex flex-col items-center pb-2 font-heading">
-        {/* Always there, so the figure doesn't jump when the first operator comes in. */}
-        <p className={cn('min-h-6 text-base', problem ? 'text-destructive' : 'text-muted-foreground')}>{problem ?? expression}</p>
+        <ExpressionLine expression={expression} problem={problem} />
         <p className="flex items-baseline gap-2">
           <span className="text-3xl font-bold text-muted-foreground">{currencySymbol(currency)}</span>
-          <span className={cn('text-6xl font-extrabold tracking-tight tabular-nums', sen === 0 ? 'text-muted-foreground' : 'text-foreground')}>
-            {formatSen(sen, digits)}
+          <span className="sr-only">{text}</span>
+          {/* Only the last character is new: it is keyed on the whole text so it replays, and rises out of the clip.
+              The others keep a stable key and just stay put. Clipped so the slide never changes the height. */}
+          <span
+            aria-hidden
+            className={cn('flex overflow-hidden text-6xl font-extrabold tracking-tight tabular-nums', sen === 0 ? 'text-muted-foreground' : 'text-foreground')}
+          >
+            {Array.from(text).map((ch, i, all) => {
+              const fromRight = all.length - 1 - i
+              return fromRight === 0 ? (
+                <motion.span
+                  key={`new-${text}`}
+                  initial={typed ?{ opacity: 0, y: 24 } : false}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={soft}
+                >
+                  {ch}
+                </motion.span>
+              ) : (
+                <span key={fromRight}>{ch}</span>
+              )
+            })}
           </span>
         </p>
       </div>

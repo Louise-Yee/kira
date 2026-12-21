@@ -42,11 +42,13 @@ test('the keypad does arithmetic: 2.80 + 8.5 is 11.30', async ({ signIn }, testI
   await page.getByRole('button', { name: 'Add', exact: true }).click()
   await page.getByRole('button', { name: /^Amount / }).click() // tapping the amount opens the keypad
   const amount = sheet(alice, 'Amount')
+  // The big figure is drawn per character, so a screen-reader copy of it sits beside it; the last match is the one on screen.
+  const figure = (text: string) => amount.getByText(text, { exact: true }).last()
   const key = (name: string) => amount.getByRole('group', { name: 'Keypad' }).getByRole('button', { name, exact: true })
 
   // Digits fill from the right until the first operator: 2 8 0 is 2.80, and there is no decimal point yet.
   for (const k of ['2', '8', '0']) await key(k).click()
-  await expect(amount.getByText('2.80', { exact: true })).toBeVisible()
+  await expect(figure('2.80')).toBeVisible()
   await expect(key('Decimal point')).toBeDisabled()
 
   // After an operator it is free-form: 8 is 8, and the point works.
@@ -54,7 +56,7 @@ test('the keypad does arithmetic: 2.80 + 8.5 is 11.30', async ({ signIn }, testI
   await expect(key('Decimal point')).toBeEnabled()
   for (const k of ['8', 'Decimal point', '5']) await key(k).click()
   await expect(amount.getByText('2.80 + 8.5', { exact: true })).toBeVisible()
-  await expect(amount.getByText('11.30', { exact: true })).toBeVisible()
+  await expect(figure('11.30')).toBeVisible()
 
   // = works it out; Done keeps it.
   await key('Equals').click()
@@ -66,7 +68,7 @@ test('the keypad does arithmetic: 2.80 + 8.5 is 11.30', async ({ signIn }, testI
   await page.getByRole('button', { name: /^Amount / }).click()
   await key('Minus').click()
   for (const k of ['5', '0']) await key(k).click()
-  await expect(amount.getByText('0.00', { exact: true })).toBeVisible()
+  await expect(figure('0.00')).toBeVisible()
   // Dividing by zero says so.
   await key('Divide').click()
   await key('0').click()
