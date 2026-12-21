@@ -538,6 +538,9 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    /* A slim themed scrollbar without the arrow buttons the Windows default has. */
+    scrollbar-width: thin;
+    scrollbar-color: var(--muted-foreground) transparent;
   }
   html {
     @apply font-sans antialiased;
