@@ -89,7 +89,16 @@ export function AmountInput({ value, onChange, currency = HOME, onCurrency, auto
           {problem ?? expression}
         </p>
       )}
-      <div className={cn('flex items-baseline justify-center gap-2 font-heading', className)}>
+      <div
+        className={cn(
+          'flex justify-center gap-2 font-heading',
+          // A small amount sits in a row, so it needs the field look to read as something you can type into.
+          size === 'sm'
+            ? 'relative h-12 items-center rounded-2xl bg-secondary px-4 focus-within:ring-2 focus-within:ring-ring'
+            : 'items-baseline',
+          className,
+        )}
+      >
         {onCurrency ? (
           <CurrencySelect value={currency} onChange={onCurrency} className="self-center" />
         ) : (
@@ -102,7 +111,7 @@ export function AmountInput({ value, onChange, currency = HOME, onCurrency, auto
             type="button"
             onClick={() => setPicking(true)}
             aria-label={`Amount ${text}`}
-            className={cn('min-h-11 rounded-inner', font, value === 0 ? 'text-muted-foreground' : 'text-foreground')}
+            className={cn('min-h-11 rounded-inner', size === 'sm' && 'after:absolute after:inset-0 after:rounded-2xl', font, value === 0 ? 'text-muted-foreground' : 'text-foreground')}
           >
             {text}
           </button>

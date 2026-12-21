@@ -4,7 +4,7 @@ import { ChevronDown, ChevronUp, Pencil, Plus } from 'lucide-react'
 import { CategoryIcon } from '@/components/category-icon'
 import { ListRow } from '@/components/list-row'
 import { PillButton } from '@/components/pill-button'
-import { Segmented } from '@/components/segmented'
+import { RadioGroup } from '@/components/radio-group'
 import { Sheet } from '@/components/sheet'
 import type { Category, Kind, WithId } from '@/lib/db'
 import { press } from '@/lib/motion'
@@ -111,7 +111,7 @@ function Body({ categories, onSave, onSwap, isUsed, onDelete, onMove }: Omit<Pro
 
   return (
     <div className="flex flex-col gap-3 pb-1">
-      <Segmented options={kindOptions} value={kind} onChange={setKind} />
+      <RadioGroup options={kindOptions} value={kind} onChange={setKind} />
       <PillButton size="pill-sm" variant="secondary" onClick={() => setView({ t: 'form' })}>
         <Plus className="size-5" />
         Add category

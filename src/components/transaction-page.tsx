@@ -9,6 +9,7 @@ import { success, warning } from '@/lib/haptics'
 import { todayISO } from '@/lib/date'
 import { useDisplayCurrency } from '@/lib/display-currency'
 import { useRate } from '@/lib/fx'
+import { rememberCategory, startingCategory } from '@/lib/last-category'
 import { entered, toHome } from '@/lib/money'
 import { toast } from '@/lib/toast'
 import type { Category, Transaction, TransactionDraft, WithId } from '@/lib/db'
@@ -37,7 +38,7 @@ function Form({ initial, categories, onSave, onDelete, onClose }: Omit<Props, 'o
   const [entry, setEntry] = useState<Entry>({
     kind: initial?.kind ?? 'expense',
     ...entered(initial, display),
-    categoryId: initial?.categoryId ?? null,
+    categoryId: initial?.categoryId ?? startingCategory(categories, 'expense'),
     note: initial?.note ?? '',
   })
   const [date, setDate] = useState(initial?.date ?? todayISO())
@@ -73,6 +74,7 @@ function Form({ initial, categories, onSave, onDelete, onClose }: Omit<Props, 'o
           if (!draft) return
           success()
           onSave(draft)
+          rememberCategory(draft.kind, draft.categoryId)
           toast('Saved')
           onClose()
         }}
@@ -95,7 +97,7 @@ function Form({ initial, categories, onSave, onDelete, onClose }: Omit<Props, 'o
         </span>
       )}
       <EntryFields value={entry} onChange={setEntry} categories={categories} keepCategoryId={initial?.categoryId} fetched={fetched} autoFocus={!initial}>
-        <DatePicker compact value={date} onChange={setDate} aria-label="Date" />
+        <DatePicker value={date} onChange={setDate} aria-label="Date" />
       </EntryFields>
     </div>
   )

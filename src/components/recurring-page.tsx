@@ -3,7 +3,9 @@ import { useState } from 'react'
 import { EntryFields } from '@/components/entry-fields'
 import { entryProblem, type Entry } from '@/lib/entry'
 import { PillButton } from '@/components/pill-button'
-import { Segmented } from '@/components/segmented'
+import { Section } from '@/components/section'
+import { RadioGroup } from '@/components/radio-group'
+import { SelectField } from '@/components/select-field'
 import { FormPage } from '@/components/form-page'
 import { SheetFooter } from '@/components/sheet'
 import { SheetActions } from '@/components/sheet-actions'
@@ -14,6 +16,7 @@ import { shortDate, todayISO } from '@/lib/date'
 import { useDisplayCurrency } from '@/lib/display-currency'
 import { useRate } from '@/lib/fx'
 import { useFormChanged } from '@/lib/form-dirty'
+import { rememberCategory, startingCategory } from '@/lib/last-category'
 import { entered, toHome } from '@/lib/money'
 import type { Category, Recurring, RecurringDraft, WithId } from '@/lib/db'
 import { nextDate, restartFloor, scheduleChanged, type Freq, type RecurrenceEnd } from '@/lib/recurrence'
@@ -73,7 +76,7 @@ function Form({ initial, categories, onSave, countTransactions, onDelete, onClos
   const [entry, setEntry] = useState<Entry>({
     kind: initial?.kind ?? 'expense',
     ...entered(initial, display),
-    categoryId: initial?.categoryId ?? null,
+    categoryId: initial?.categoryId ?? startingCategory(categories, 'expense'),
     note: initial?.note ?? '',
   })
   const [preset, setPreset] = useState(() => initialPreset(initial))
@@ -102,12 +105,14 @@ function Form({ initial, categories, onSave, countTransactions, onDelete, onClos
   const startDate = pickedStart ?? (freqChanged && floor ? floor : (initial?.startDate ?? today))
   const restarts = !!floor && (freqChanged || startDate !== initial?.startDate)
   const tooEarly = restarts && startDate < floor
+  // An end date before the start (the start moved past it) counts as not picked, so the field shows empty again.
+  const shownEnd = endDate >= startDate ? endDate : ''
   const end: RecurrenceEnd | null =
     endType === 'never'
       ? { type: 'never' }
       : endType === 'date'
-        ? endDate && endDate >= startDate
-          ? { type: 'date', value: endDate }
+        ? shownEnd
+          ? { type: 'date', value: shownEnd }
           : null
         : count
           ? { type: 'count', value: count }
@@ -141,49 +146,54 @@ function Form({ initial, categories, onSave, countTransactions, onDelete, onClos
     <div className="flex flex-col gap-4 pb-1">
       <EntryFields value={entry} onChange={setEntry} categories={categories} keepCategoryId={initial?.categoryId} fetched={fetched} autoFocus={!initial} />
 
-      <Segmented options={presetOptions} value={preset} onChange={setPreset} />
-      {preset === 'custom' && (
-        <div className="flex flex-col gap-2">
+      <Section title="Repeat">
+        <RadioGroup options={presetOptions} value={preset} onChange={setPreset} />
+        {preset === 'custom' && (
           <div className="flex items-center gap-3">
-            <span className="text-base font-semibold">Every</span>
+            <span className="px-1 text-base font-semibold text-muted-foreground">Every</span>
             <TextField
               inputMode="numeric"
               value={interval}
               onChange={(e) => setInterval(e.target.value.replace(/\D/g, '').slice(0, 3))}
               aria-label="Repeat every"
-              className="w-24 text-center"
+              className="w-20 shrink-0 text-center"
             />
+            <SelectField options={unitOptions} value={unit} onChange={setUnit} aria-label="Repeat unit" />
           </div>
-          <Segmented options={unitOptions} value={unit} onChange={setUnit} />
-        </div>
-      )}
-
-      <label className="flex flex-col gap-1">
-        <span className="px-1 text-base font-semibold">Starts</span>
-        <DatePicker value={startDate} min={restarts ? floor : undefined} onChange={setPickedStart} aria-label="Start date" />
-        {tooEarly && (
-          <span className="px-1 text-base text-destructive">
-            A changed schedule can't start before {shortDate(floor)}, when the next payment was due.
-          </span>
         )}
-      </label>
+      </Section>
 
-      <div className="flex flex-col gap-2">
-        <span className="px-1 text-base font-semibold">Ends</span>
-        <Segmented options={endOptions} value={endType} onChange={setEndType} />
+      <Section title="Ends">
+        <SelectField options={endOptions} value={endType} onChange={setEndType} aria-label="Ends" />
+      </Section>
+
+      {/* With an end date or count, it sits beside Starts so the range reads on one row. */}
+      <div className={endType === 'never' ? 'grid gap-3' : 'grid grid-cols-2 gap-3'}>
+        <Section title="Starts">
+          <DatePicker value={startDate} min={restarts ? floor : undefined} onChange={setPickedStart} aria-label="Start date" />
+        </Section>
         {endType === 'date' && (
-          <DatePicker value={endDate} min={startDate} onChange={setEndDate} aria-label="End date" />
+          <Section title="Ends on">
+            <DatePicker value={shownEnd} min={startDate} onChange={setEndDate} placeholder="Pick a date" aria-label="End date" />
+          </Section>
         )}
         {endType === 'count' && (
-          <TextField
-            inputMode="numeric"
-            value={endCount}
-            onChange={(e) => setEndCount(e.target.value.replace(/\D/g, '').slice(0, 3))}
-            placeholder="How many payments"
-            aria-label="Number of payments"
-          />
+          <Section title="Payments">
+            <TextField
+              inputMode="numeric"
+              value={endCount}
+              onChange={(e) => setEndCount(e.target.value.replace(/\D/g, '').slice(0, 3))}
+              placeholder="How many"
+              aria-label="Number of payments"
+            />
+          </Section>
         )}
       </div>
+      {tooEarly && (
+        <p className="-mt-2 px-1 text-base text-destructive">
+          A changed schedule can't start before {shortDate(floor)}, when the next payment was due.
+        </p>
+      )}
 
       {initial && <Toggle label="Active" checked={!paused} onChange={(on) => setPaused(!on)} description={paused ? 'Paused: no payments are posted.' : undefined} />}
 
@@ -211,6 +221,7 @@ function Form({ initial, categories, onSave, countTransactions, onDelete, onClos
           if (!draft) return
           success()
           onSave(draft)
+          rememberCategory(draft.kind, draft.categoryId)
           onClose()
         }}
         canDelete={!!initial}

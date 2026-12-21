@@ -3,7 +3,7 @@ import { AmountInput } from '@/components/amount-input'
 import { DatePicker } from '@/components/date-picker'
 import { MemberChips, type Person } from '@/components/member-chips'
 import { Money } from '@/components/money'
-import { Segmented } from '@/components/segmented'
+import { RadioGroup } from '@/components/radio-group'
 import { FormPage } from '@/components/form-page'
 import { SheetActions } from '@/components/sheet-actions'
 import { TextField } from '@/components/text-field'
@@ -94,7 +94,7 @@ function Form({ group, meUid, initial, onSave, onClose }: Omit<Props, 'open'>) {
           onToggle={(uid) => setPicked((p) => (p.includes(uid) ? p.filter((u) => u !== uid) : [...p, uid]))}
           label="Split between"
         />
-        <Segmented
+        <RadioGroup
           options={modes}
           value={mode}
           onChange={(m) => {

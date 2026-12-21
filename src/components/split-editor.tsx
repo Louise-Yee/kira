@@ -4,13 +4,13 @@ import type { FriendName } from '@/lib/friends'
 import { useRef, useState } from 'react'
 import { Check, Plus, Share2, Trash2, X } from 'lucide-react'
 import { AmountInput } from '@/components/amount-input'
-import { CategoryChips } from '@/components/category-chips'
+import { CategoryPicker } from '@/components/category-picker'
 import { CurrencySelect } from '@/components/currency-select'
 import { RateField } from '@/components/rate-field'
 import { Money } from '@/components/money'
 import { SheetActions } from '@/components/sheet-actions'
 import { PillButton } from '@/components/pill-button'
-import { Segmented } from '@/components/segmented'
+import { RadioGroup } from '@/components/radio-group'
 import { Section } from '@/components/section'
 import { FormPage } from '@/components/form-page'
 import { TextField } from '@/components/text-field'
@@ -282,7 +282,7 @@ function Form({ initial, categories, suggestions, friends, onSave, onDelete, onP
 
       {show(1) && (
         <>
-          <Segmented options={modeOptions} value={form.mode} onChange={(mode) => patch({ mode })} />
+          <RadioGroup options={modeOptions} value={form.mode} onChange={(mode) => patch({ mode })} />
 
           {form.mode === 'itemized' && (
             <Section title="Items">
@@ -364,7 +364,7 @@ function Form({ initial, categories, suggestions, friends, onSave, onDelete, onP
 
           {form.mode !== 'exact' && (
             <Section title="Tax and service charge">
-              <Segmented
+              <RadioGroup
                 options={chargeOptions}
                 value={form.charges.type}
                 onChange={(type) => patch({ charges: type === 'percent' ? { type, value: percent ?? 600 } : { type, value: 0 } })}
@@ -455,7 +455,7 @@ function Form({ initial, categories, suggestions, friends, onSave, onDelete, onP
           </Section>
 
           <Section title="Category for my share">
-            <CategoryChips categories={choices} value={categoryId} onChange={setCategoryId} />
+            <CategoryPicker categories={choices} value={categoryId} onChange={setCategoryId} />
           </Section>
 
         </>

@@ -7,7 +7,7 @@ import { ListRow } from "@/components/list-row";
 import { Money } from "@/components/money";
 import { ReceiptSheet } from "@/components/receipt-sheet";
 import { PageHeader } from "@/components/page-header";
-import { Segmented } from "@/components/segmented";
+import { RadioGroup } from "@/components/radio-group";
 import { SplitEditor } from "@/components/split-editor";
 import { SwipeRow } from "@/components/swipe-row";
 import { addDays, dayLabel, monthLabel } from "@/lib/date";
@@ -85,7 +85,7 @@ export function SplitScreen({ user, today }: { user: AppUser; today: string }) {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader title="Split">
-        <Segmented
+        <RadioGroup
           options={[
             { value: "recent", label: "Recent" },
             { value: "history", label: "History" },

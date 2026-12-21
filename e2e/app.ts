@@ -39,15 +39,17 @@ export const expectAmount = async (u: User, text: string) => {
   else await expect(u.page.getByLabel('Amount')).toHaveValue(text)
 }
 
-/** Taps the category's chip in the open form (expense ones come first, so "Other" is the expense one). */
+/** Opens the open form's category dropdown and picks `name`. The list shows only the form's current kind (expense unless switched). */
 export async function pickCategory(u: User, name: string) {
-  await u.page.getByRole('dialog').getByRole('group', { name: 'Category' }).getByRole('button', { name, exact: true }).first().click()
+  await u.page.getByRole('button', { name: 'Category', exact: true }).click()
+  // The list is a popover, so it sits outside the form's dialog; the last match is the open one.
+  await u.page.getByRole('button', { name, exact: true }).last().click()
 }
 
 /** People opens on Groups; friends and friend requests are under Friends. */
 export async function openFriends(u: User) {
   await tab(u, 'People')
-  await u.page.getByRole('button', { name: 'Friends', exact: true }).click()
+  await u.page.getByRole('radio', { name: 'Friends', exact: true }).click()
 }
 
 export async function addFriend(u: User, friend: User) {
@@ -72,7 +74,7 @@ export async function acceptFriend(u: User, friend: User) {
 
 export async function openGroups(u: User) {
   await tab(u, 'People')
-  await u.page.getByRole('button', { name: 'Groups', exact: true }).click()
+  await u.page.getByRole('radio', { name: 'Groups', exact: true }).click()
 }
 
 /** Creates a group and leaves its screen open. */
