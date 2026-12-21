@@ -22,6 +22,17 @@ const KEYS: { key: CalcKey; label: string; text?: string }[] = [
   { key: 'back', label: 'Delete' },
 ]
 
+/**
+ * Digits sit on columns 1, 3 and 5 of the operators' 5-column grid (under + × =); columns 2 and 4 are left empty.
+ * Each digit's tappable area (the ::after) reaches into the empty cells beside it, so a tap between two digits
+ * still lands on one of them. The edge columns reach inward only, so nothing sticks out of the sheet.
+ */
+const DIGIT_CELL = [
+  'col-start-1 after:right-[-75%] after:left-0',
+  'col-start-3 after:inset-x-[-75%]',
+  'col-start-5 after:right-0 after:left-[-75%]',
+] as const
+
 type Props = {
   onKey: (key: CalcKey) => void
   /** The decimal point works only while doing arithmetic (and in a currency that has decimals). */
@@ -33,44 +44,44 @@ export function Numpad({ onKey, dot }: Props) {
   return (
     <SheetFooter>
       {/* order-first: above the Done row, which is the same footer. */}
-      <div role="group" aria-label="Keypad" className="order-first flex flex-col gap-1 pb-1">
-        <div className="grid grid-cols-5 gap-1">
-          {OPERATORS.map((o) => (
+      <div role="group" aria-label="Keypad" className="order-first grid grid-cols-5 gap-x-1.5 gap-y-2 pb-2">
+        {OPERATORS.map((o) => (
+          <motion.button
+            key={o.key}
+            type="button"
+            whileTap={press}
+            aria-label={o.label}
+            onPointerDown={tap}
+            onClick={() => onKey(o.key)}
+            className={cn(
+              'flex h-12 items-center justify-center rounded-lg',
+              o.key === '=' ? 'bg-primary text-primary-foreground' : 'bg-accent text-accent-foreground',
+            )}
+          >
+            {o.icon}
+          </motion.button>
+        ))}
+        {KEYS.map((k, i) => {
+          const off = k.key === '.' && !dot
+          return (
             <motion.button
-              key={o.key}
+              key={k.key}
               type="button"
-              whileTap={press}
-              aria-label={o.label}
-              onPointerDown={tap}
-              onClick={() => onKey(o.key)}
+              whileTap={off ? undefined : press}
+              aria-label={k.label}
+              disabled={off}
+              onPointerDown={off ? undefined : tap}
+              onClick={() => onKey(k.key)}
               className={cn(
-                'flex h-11 items-center justify-center rounded-full',
-                o.key === '=' ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground',
+                'relative flex h-12 items-center justify-center rounded-lg bg-secondary font-heading text-xl font-bold text-secondary-foreground',
+                'after:absolute after:-inset-y-1 disabled:text-muted-foreground/40',
+                DIGIT_CELL[i % 3],
               )}
             >
-              {o.icon}
+              {k.key === 'back' ? <Delete className="size-5" aria-hidden /> : k.text}
             </motion.button>
-          ))}
-        </div>
-        <div className="grid grid-cols-3 gap-1">
-          {KEYS.map((k) => {
-            const off = k.key === '.' && !dot
-            return (
-              <motion.button
-                key={k.key}
-                type="button"
-                whileTap={off ? undefined : press}
-                aria-label={k.label}
-                disabled={off}
-                onPointerDown={off ? undefined : tap}
-                onClick={() => onKey(k.key)}
-                className="flex h-12 items-center justify-center rounded-2xl font-heading text-2xl font-bold active:bg-secondary disabled:text-muted-foreground/40"
-              >
-                {k.key === 'back' ? <Delete className="size-6" aria-hidden /> : k.text}
-              </motion.button>
-            )
-          })}
-        </div>
+          )
+        })}
       </div>
     </SheetFooter>
   )
