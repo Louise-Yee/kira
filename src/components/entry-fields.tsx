@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react'
 import { AmountInput } from '@/components/amount-input'
-import { CategoryChips } from '@/components/category-chips'
+import { CategoryPicker } from '@/components/category-picker'
 import { RateField } from '@/components/rate-field'
+import { Section } from '@/components/section'
+import { RadioGroup } from '@/components/radio-group'
 import { TextField } from '@/components/text-field'
-import type { Category, WithId } from '@/lib/db'
+import type { Category, Kind, WithId } from '@/lib/db'
 import type { Entry } from '@/lib/entry'
+import { startingCategory } from '@/lib/last-category'
 import { HOME } from '@/lib/money'
 
 type Props = {
@@ -16,13 +19,21 @@ type Props = {
   autoFocus?: boolean
   /** The rate for `value.currency`, from `useRate`. */
   fetched: { rate: number | null; loading: boolean }
-  /** Rendered beside the note (the transaction's date chip). */
+  /** Rendered in its own "Date" section above the note (the transaction's date field). */
   children?: ReactNode
 }
 
-/** The fields a transaction and a recurring rule share: amount, category, note. The category sets the kind (expense or income). */
+const kindOptions = [
+  { value: 'expense', label: 'Expense' },
+  { value: 'income', label: 'Income' },
+] as const satisfies readonly { value: Kind; label: string }[]
+
+/**
+ * The fields a transaction and a recurring rule share: amount, kind, category, note. The kind toggle sets which
+ * categories the dropdown lists; switching it starts from the last category used for that kind.
+ */
 export function EntryFields({ value, onChange, categories, keepCategoryId, autoFocus, fetched, children }: Props) {
-  const choices = categories.filter((c) => !c.archived || c.id === keepCategoryId)
+  const choices = categories.filter((c) => c.kind === value.kind && (!c.archived || c.id === keepCategoryId))
   return (
     <>
       <AmountInput
@@ -43,13 +54,21 @@ export function EntryFields({ value, onChange, categories, keepCategoryId, autoF
           amount={value.amount}
         />
       )}
-      <CategoryChips
-        categories={choices}
-        value={value.categoryId}
-        onChange={(categoryId) => onChange({ ...value, categoryId, kind: choices.find((c) => c.id === categoryId)?.kind ?? value.kind })}
-      />
-      <div className="flex gap-2">
-        {children}
+      <Section
+        title="Category"
+        action={
+          <RadioGroup
+            options={kindOptions}
+            value={value.kind}
+            onChange={(kind) => onChange({ ...value, kind, categoryId: startingCategory(categories, kind, keepCategoryId) })}
+            fit
+          />
+        }
+      >
+        <CategoryPicker categories={choices} value={value.categoryId} onChange={(categoryId) => onChange({ ...value, categoryId })} />
+      </Section>
+      {children && <Section title="Date">{children}</Section>}
+      <Section title="Note">
         <TextField
           value={value.note}
           onChange={(e) => onChange({ ...value, note: e.target.value })}
@@ -57,7 +76,7 @@ export function EntryFields({ value, onChange, categories, keepCategoryId, autoF
           aria-label="Note"
           maxLength={200}
         />
-      </div>
+      </Section>
     </>
   )
 }

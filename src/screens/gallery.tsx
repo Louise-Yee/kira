@@ -12,7 +12,7 @@ import { Fab } from '@/components/fab'
 import { ListRow } from '@/components/list-row'
 import { Money } from '@/components/money'
 import { PillButton } from '@/components/pill-button'
-import { Segmented } from '@/components/segmented'
+import { RadioGroup } from '@/components/radio-group'
 import { SheetActions } from '@/components/sheet-actions'
 import { Sheet } from '@/components/sheet'
 import { TransactionPage } from '@/components/transaction-page'
@@ -243,7 +243,7 @@ function ComponentGallery() {
   return (
     <main className="mx-auto flex max-w-md flex-col gap-5 p-5 pb-40">
       <h1 className="font-heading text-3xl font-extrabold tracking-tight">Gallery</h1>
-      <Segmented
+      <RadioGroup
         options={[
           { value: 'expense', label: 'Expense' },
           { value: 'income', label: 'Income' },

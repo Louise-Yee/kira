@@ -31,7 +31,7 @@ import { PaymentQrSheet } from '@/components/payment-qr-sheet'
 import { PillButton } from '@/components/pill-button'
 import { Section } from '@/components/section'
 import { Select } from '@/components/select'
-import { Segmented } from '@/components/segmented'
+import { RadioGroup } from '@/components/radio-group'
 import { Toggle } from '@/components/toggle'
 import { WhatsNewSheet } from '@/components/whats-new-sheet'
 import { CategoriesManager } from '@/screens/categories/manager'
@@ -103,7 +103,7 @@ export function SettingsScreen({ user, navPos, onNavPos, update, onUpdate, lock 
             <Tile icon={Palette} />
             <span className="text-base font-semibold">Theme</span>
           </div>
-          <Segmented
+          <RadioGroup
             options={themeOptions}
             value={theme}
             onChange={(t) => {

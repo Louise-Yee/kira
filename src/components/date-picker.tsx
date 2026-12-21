@@ -7,13 +7,15 @@ import { dateToISO, dayLabel, isoToDate, longDate, todayISO } from '@/lib/date'
 import { cn } from '@/lib/utils'
 
 type Props = {
-  /** YYYY-MM-DD */
+  /** YYYY-MM-DD, or '' while nothing is picked yet (then `placeholder` shows). */
   value: string
   onChange: (iso: string) => void
   /** Earliest pickable day, YYYY-MM-DD. */
   min?: string
   /** A small chip reading "Today" / "Yesterday" / the date, instead of a full-width field. */
   compact?: boolean
+  /** Shown while `value` is empty. */
+  placeholder?: string
   'aria-label'?: string
   className?: string
 }
@@ -53,14 +55,16 @@ function PickGrid({ title, onTitle, onPrev, onNext, items }: { title: string; on
 }
 
 /** Date field that opens a year -> month -> day calendar popover. Same look as TextField. */
-export function DatePicker({ value, onChange, min, compact, className, 'aria-label': ariaLabel }: Props) {
-  const selected = isoToDate(value)
+export function DatePicker({ value, onChange, min, compact, placeholder = 'Pick a date', className, 'aria-label': ariaLabel }: Props) {
   const now = isoToDate(todayISO())
+  // Empty means nothing picked: the calendar opens on today and marks no day.
+  const selected = value ? isoToDate(value) : undefined
+  const shown = selected ?? now
   const minDate = min ? isoToDate(min) : undefined
   const [open, setOpen] = useState(false)
   const [view, setView] = useState<View>('day')
-  const [month, setMonth] = useState(selected)
-  const [yearStart, setYearStart] = useState(selected.getFullYear())
+  const [month, setMonth] = useState(shown)
+  const [yearStart, setYearStart] = useState(shown.getFullYear())
 
   const toYears = () => {
     setYearStart(month.getFullYear() - (month.getFullYear() % YEARS_PER_PAGE))
@@ -73,7 +77,7 @@ export function DatePicker({ value, onChange, min, compact, className, 'aria-lab
       onOpenChange={(o) => {
         setOpen(o)
         if (o) {
-          setMonth(selected)
+          setMonth(shown)
           setView('day')
         }
       }}
@@ -87,7 +91,7 @@ export function DatePicker({ value, onChange, min, compact, className, 'aria-lab
           className,
         )}
       >
-        {compact ? dayLabel(value, todayISO()) : longDate(value)}
+        {!value ? <span className="text-muted-foreground">{placeholder}</span> : compact ? dayLabel(value, todayISO()) : longDate(value)}
         <CalendarDays className="size-5 text-muted-foreground" />
       </PopoverTrigger>
       <PopoverContent className="w-auto rounded-3xl p-3">

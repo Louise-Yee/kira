@@ -10,7 +10,7 @@ import { ListRow } from '@/components/list-row'
 import { PillButton } from '@/components/pill-button'
 import { netOf } from '@/lib/group-ledger'
 import { PageHeader } from '@/components/page-header'
-import { Segmented } from '@/components/segmented'
+import { RadioGroup } from '@/components/radio-group'
 import {
   acceptFriendRequest,
   confirmSettlement,
@@ -107,7 +107,7 @@ export function PeopleScreen({ user, friendships, groups, toConfirm, groupInvite
           )
         }
       >
-        <Segmented options={segments} value={segment} onChange={setSegment} />
+        <RadioGroup options={segments} value={segment} onChange={setSegment} />
       </PageHeader>
       {groupInvites.length > 0 && (
         <section className="flex flex-col gap-2">
