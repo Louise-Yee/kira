@@ -125,10 +125,10 @@ export function MonthView({ name, ym, today, onMonthChange, transactions, catego
               >
                 <ListRow
                   icon={<CategoryIcon name={cat?.icon ?? 'other'} color={cat?.color ?? 'cat-1'} tile />}
-                  title={t.note || cat?.name || 'Unknown category'}
-                  // What was paid, with its value in the display currency underneath when that differs.
+                  title={cat?.name ?? 'Unknown category'}
+                  // The note, then what was paid in the display currency when that differs.
                   subtitle={
-                    [t.note && cat?.name, (t.original?.currency ?? HOME) !== currency && formatMoney(amountOf(t), currency)]
+                    [t.note, (t.original?.currency ?? HOME) !== currency && formatMoney(amountOf(t), currency)]
                       .filter(Boolean)
                       .join(' · ') || undefined
                   }
