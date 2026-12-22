@@ -11,6 +11,31 @@ export type ChangelogEntry = {
 /** Newest first. */
 export const changelog: ChangelogEntry[] = [
   {
+    version: '0.2.3',
+    items: [
+      {
+        title: 'Pick a category from a searchable list',
+        text: 'When you add an expense, the category is now a list you can search, with an Expense and Income switch above it. It starts on the category you used last, so the ones you use often are one tap away. Date and Note also have their own titles now.',
+      },
+      {
+        title: 'Categories show first in your lists',
+        text: 'Each item in your lists now shows its category as the title, with your note underneath.',
+      },
+      {
+        title: 'A tidier amount keypad',
+        text: 'The keypad has wider, easier to tap keys that line up neatly, and the numbers now slide in as you type. The sum you are adding up stays above the amount without moving things around.',
+      },
+      {
+        title: 'Your carried-over balance shows again',
+        text: 'The balance carried over from earlier months was missing on some phones. It now shows up on the Home card as it should.',
+      },
+      {
+        title: 'Smaller fixes',
+        text: 'The Custom option when you set up a repeating payment now fits on small screens, and long lists have a slimmer scroll bar that matches the app colours.',
+      },
+    ],
+  },
+  {
     version: '0.2.2',
     items: [
       {
